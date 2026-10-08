@@ -5,8 +5,8 @@
 package org.carlmontrobotics;
 
 //199 files
-// import org.carlmontrobotics.subsystems.*;
-// import org.carlmontrobotics.commands.*;
+import org.carlmontrobotics.subsystems.*;
+import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 
 //controllers
@@ -27,8 +27,8 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class RobotContainer {
 
-  //1. using GenericHID allows us to use different kinds of controllers
-  //2. Use absolute paths from constants to reduce confusion
+  private final Drivetrain drivetrain = new Drivetrain(FRONT_LEFT_MOTOR_ID, FRONT_RIGHT_MOTOR_ID, BACK_LEFT_MOTOR_ID, BACK_RIGHT_MOTOR_ID);
+
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
 
@@ -40,13 +40,12 @@ public class RobotContainer {
   }
 
   private void setDefaultCommands() {
-    // drivetrain.setDefaultCommand(new TeleopDrive(
-    //   drivetrain,
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftY)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kLeftX)),
-    //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
-    //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
-    // ));
+    drivetrain.setDefaultCommand(new MainCommand(
+      drivetrain,
+      () -> ProcessedAxisValue(driverController, Axis.kLeftX),   // strafe
+      () -> ProcessedAxisValue(driverController, Axis.kLeftY),   // forward
+      () -> ProcessedAxisValue(driverController, Axis.kRightX)   // rotate
+    ));
   }
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {}
