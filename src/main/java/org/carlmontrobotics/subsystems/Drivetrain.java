@@ -14,17 +14,21 @@ import com.revrobotics.spark.SparkBase;
 public class Drivetrain extends SubsystemBase{
     
     private SparkBase frontLeft;
-    private SparkBase frontRight;
     private SparkBase backLeft;
+    private SparkBase frontRight;
     private SparkBase backRight;
 
     private MecanumDrive mecanumDrive;
 
-  public Drivetrain(int FRONT_LEFT_MOTOR_ID, int FRONT_RIGHT_MOTOR_ID, int BACK_LEFT_MOTOR_ID, int BACK_RIGHT_MOTOR_ID) {
+  public Drivetrain(int FRONT_LEFT_MOTOR_ID, int BACK_LEFT_MOTOR_ID, int FRONT_RIGHT_MOTOR_ID, int BACK_RIGHT_MOTOR_ID) {
     frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
+    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
     backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
+
+    // Right side motors usually need to be inverted for Mecanum        
+    frontRight.setInverted(true);
+    backRight.setInverted(true);
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
@@ -33,9 +37,10 @@ public class Drivetrain extends SubsystemBase{
     backRight::set
 );
   }
-  public void driveCartesian(double forward, double strafe, double rotate) {
-    mecanumDrive.driveCartesian(forward, strafe, rotate);
-  }
+  public void driveCartesian(double xSpeed, double ySpeed, double zRotation) {
+        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation);
+  }  
+
   @Override
   public void periodic() {
     // This method will be called once per scheduler run

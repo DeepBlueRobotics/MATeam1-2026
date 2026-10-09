@@ -13,9 +13,15 @@ public class MainCommand extends Command {
   private final DoubleSupplier rotateSupplier;
 
   /** Creates a new command. */
-  public MainCommand(Drivetrain drivetrain, DoubleSupplier strafeSupplier, DoubleSupplier forwardSupplier, DoubleSupplier rotateSupplier) {
-    this.drivetrain = drivetrain;
+  public MainCommand(
+    Drivetrain drivetrain, 
 
+    DoubleSupplier forwardSupplier,
+    DoubleSupplier strafeSupplier, 
+    DoubleSupplier rotateSupplier
+  ) {
+    this.drivetrain = drivetrain;
+    
     this.forwardSupplier = forwardSupplier;
     this.strafeSupplier = strafeSupplier;
     this.rotateSupplier = rotateSupplier;
