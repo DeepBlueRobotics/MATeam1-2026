@@ -43,8 +43,8 @@ public class RobotContainer {
   private void setDefaultCommands() {
     drivetrain.setDefaultCommand(new MainCommand(
       drivetrain,
-      () -> processedAxisValue(driverController, Axis.kLeftX),   // strafe
-      () -> processedAxisValue(driverController, Axis.kLeftY),   // forward
+      () -> processedAxisValue(driverController, Axis.kLeftY),   // strafe
+      () -> processedAxisValue(driverController, Axis.kLeftX),   // forward
       () -> processedAxisValue(driverController, Axis.kRightX)   // rotate
     ));
   }
