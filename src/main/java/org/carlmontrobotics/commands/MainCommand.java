@@ -7,24 +7,24 @@ import java.util.function.DoubleSupplier;
 public class MainCommand extends Command {
 
   private final Drivetrain drivetrain;
-
-  private final DoubleSupplier forwardSupplier;
+  
   private final DoubleSupplier strafeSupplier;
+  private final DoubleSupplier forwardSupplier;
   private final DoubleSupplier rotateSupplier;
 
   /** Creates a new command. */
   public MainCommand(
     Drivetrain drivetrain, 
 
-    DoubleSupplier forwardSupplier,
     DoubleSupplier strafeSupplier, 
+    DoubleSupplier forwardSupplier,
     DoubleSupplier rotateSupplier
   ) {
 
     this.drivetrain = drivetrain;
 
-    this.forwardSupplier = forwardSupplier;
     this.strafeSupplier = strafeSupplier;
+    this.forwardSupplier = forwardSupplier;
     this.rotateSupplier = rotateSupplier;
 
     addRequirements(drivetrain);
@@ -36,10 +36,10 @@ public class MainCommand extends Command {
 
   @Override
   public void execute() {
-    double forward = forwardSupplier.getAsDouble();
     double strafe = strafeSupplier.getAsDouble();
+    double forward = forwardSupplier.getAsDouble();
     double rotate = rotateSupplier.getAsDouble();
-    drivetrain.driveCartesian(forward, strafe, rotate);
+    drivetrain.driveCartesian(strafe, forward, rotate);
   }
 
   @Override
