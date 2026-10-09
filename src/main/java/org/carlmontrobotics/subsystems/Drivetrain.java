@@ -36,7 +36,6 @@ public class Drivetrain extends SubsystemBase{
   public void driveCartesian(double forward, double strafe, double rotate) {
     mecanumDrive.driveCartesian(forward, strafe, rotate);
   }
-
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
