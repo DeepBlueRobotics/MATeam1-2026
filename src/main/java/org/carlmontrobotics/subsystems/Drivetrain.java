@@ -55,9 +55,9 @@ public class Drivetrain extends SubsystemBase{
     }
   }   
 
-  public void changeMode(
-    isFieldOriented = !isFieldOriented;
-  )
+  public void changeMode() {
+  isFieldOriented = !isFieldOriented;
+}
   public void zeroGyroHeading() {
     gyro.reset();
   }
