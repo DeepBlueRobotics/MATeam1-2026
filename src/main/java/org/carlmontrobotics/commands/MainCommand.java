@@ -8,23 +8,23 @@ public class MainCommand extends Command {
 
   private final Drivetrain drivetrain;
   
-  private final DoubleSupplier strafeSupplier;
   private final DoubleSupplier forwardSupplier;
+  private final DoubleSupplier strafeSupplier;
   private final DoubleSupplier rotateSupplier;
 
   /** Creates a new command. */
   public MainCommand(
     Drivetrain drivetrain, 
-
-    DoubleSupplier strafeSupplier, 
+ 
     DoubleSupplier forwardSupplier,
+    DoubleSupplier strafeSupplier,
     DoubleSupplier rotateSupplier
   ) {
 
     this.drivetrain = drivetrain;
-
-    this.strafeSupplier = strafeSupplier;
+    
     this.forwardSupplier = forwardSupplier;
+    this.strafeSupplier = strafeSupplier;
     this.rotateSupplier = rotateSupplier;
 
     addRequirements(drivetrain);
@@ -36,10 +36,11 @@ public class MainCommand extends Command {
 
   @Override
   public void execute() {
+    
+    double forward = -forwardSupplier.getAsDouble();
     double strafe = -strafeSupplier.getAsDouble();
-    double forward = forwardSupplier.getAsDouble();
-    double rotate = rotateSupplier.getAsDouble();
-    drivetrain.driveCartesian(strafe, forward, rotate);
+    double rotate = -rotateSupplier.getAsDouble();
+    drivetrain.driveCartesian(forward, strafe, rotate);
   }
 
   @Override
