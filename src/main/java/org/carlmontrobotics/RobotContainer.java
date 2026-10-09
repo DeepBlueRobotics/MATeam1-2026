@@ -43,8 +43,8 @@ public class RobotContainer {
   private void setDefaultCommands() {
     drivetrain.setDefaultCommand(new MainCommand(
       drivetrain,
-      () -> ProcessedAxisValue(driverController, Axis.kLeftY),   // strafe
-      () -> ProcessedAxisValue(driverController, Axis.kLeftX),   // forward
+      () -> ProcessedAxisValue(driverController, Axis.kLeftY),   // forward
+      () -> ProcessedAxisValue(driverController, Axis.kLeftX),   // strafe
       () -> ProcessedAxisValue(driverController, Axis.kRightX)   // rotate
     ));
   }
@@ -86,7 +86,7 @@ public class RobotContainer {
    * @param axis The processed axis
    * @return The processed value.
    */
-  private double ProcessedAxisValue(GenericHID hid, Axis axis){
+  private double processedAxisValue(GenericHID hid, Axis axis){
     return inputProcessing(getStickValue(hid, axis));
   }
 }

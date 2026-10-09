@@ -20,8 +20,9 @@ public class MainCommand extends Command {
     DoubleSupplier strafeSupplier, 
     DoubleSupplier rotateSupplier
   ) {
+
     this.drivetrain = drivetrain;
-    
+
     this.forwardSupplier = forwardSupplier;
     this.strafeSupplier = strafeSupplier;
     this.rotateSupplier = rotateSupplier;
