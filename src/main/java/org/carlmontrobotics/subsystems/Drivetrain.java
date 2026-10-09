@@ -3,6 +3,7 @@ package org.carlmontrobotics.subsystems;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.carlmontrobotics.Constants.Drivetrain.*;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
+import edu.wpi.first.math.geometry.Rotation2d;
 
 //lib199
 import org.carlmontrobotics.lib199.MotorConfig;
@@ -10,6 +11,10 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 //rev
 import com.revrobotics.spark.SparkBase;
+
+// gyro / navx dependencies
+import com.kauailabs.navx.frc.AHRS;
+import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
     
@@ -20,6 +25,9 @@ public class Drivetrain extends SubsystemBase{
 
     private MecanumDrive mecanumDrive;
 
+    private final AHRS gyro;
+    private boolean isFieldOriented = true; 
+
   public Drivetrain(int FRONT_LEFT_MOTOR_ID, int BACK_LEFT_MOTOR_ID, int FRONT_RIGHT_MOTOR_ID, int BACK_RIGHT_MOTOR_ID) {
     frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
@@ -27,27 +35,38 @@ public class Drivetrain extends SubsystemBase{
     backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
 
     // Right side motors usually need to be inverted for Mecanum
-    /*
     frontRight.setInverted(true);
     backRight.setInverted(true);
-    */
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
     backLeft::set,   
     frontRight::set, 
     backRight::set
-);
+  );
+    gyro = new AHRS(SPI.Port.kMXP);
+    zeroGyroHeading();
   }
-  public void driveCartesian(double xSpeed, double ySpeed, double zRotation) {
-    mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation);
-  }  
+    public void drive(double xSpeed, double ySpeed, double zRotation) {
+    if (isFieldOriented) {
+      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
+    } else {
+      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
+    }
+  }   
 
+  public void changeMode(
+    isFieldOriented = !isFieldOriented;
+  )
+  public void zeroGyroHeading() {
+    gyro.reset();
+  }
+  public boolean getIsFieldOriented() {
+     return isFieldOriented;
+  }
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
-  }
-  public void changeMode(){
   }
   
     

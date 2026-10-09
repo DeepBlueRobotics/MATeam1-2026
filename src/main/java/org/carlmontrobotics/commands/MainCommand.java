@@ -42,12 +42,12 @@ public class MainCommand extends Command {
     double strafe  = MathUtil.applyDeadband(-strafeSupplier.getAsDouble(), 0.05); 
     double rotate  = MathUtil.applyDeadband(-rotateSupplier.getAsDouble(), 0.05);
     
-    drivetrain.driveCartesian(forward, strafe, rotate);
+    drivetrain.drive(forward, strafe, rotate);
   }
 
   @Override
   public void end(boolean interrupted) {
-    drivetrain.driveCartesian(0, 0, 0);
+    drivetrain.drive(0, 0, 0);
   }
 
   @Override

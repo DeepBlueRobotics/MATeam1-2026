@@ -48,7 +48,12 @@ public class RobotContainer {
       () -> processedAxisValue(driverController, Axis.kRightX)   // rotate
     ));
   }
-  private void setBindingsDriver() {}
+  private void setBindingsDriver() {
+    new JoystickButton(driverController, Button.kA.value)
+        .onTrue(new InstantCommand(drivetrain::changeMode, drivetrain));
+    new JoystickButton(driverController, Button.kY.value)
+        .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
+  }
   private void setBindingsManipulator() {}
 
   public Command getAutonomousCommand() {
