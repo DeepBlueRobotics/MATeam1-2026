@@ -26,9 +26,11 @@ public class Drivetrain extends SubsystemBase{
     frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
     backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
 
-    // Right side motors usually need to be inverted for Mecanum        
+    // Right side motors usually need to be inverted for Mecanum
+    /*
     frontRight.setInverted(true);
     backRight.setInverted(true);
+    */
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
