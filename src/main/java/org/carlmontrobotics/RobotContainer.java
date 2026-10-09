@@ -8,7 +8,7 @@ package org.carlmontrobotics;
 import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
-import static org.carlmontrobotics.Constants.drivetrain.*;
+import static org.carlmontrobotics.Constants.Drivetrain.*;
 
 
 //controllers
