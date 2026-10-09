@@ -29,13 +29,12 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class RobotContainer {
 
-  private final Drivetrain drivetrain = new Drivetrain(FRONT_LEFT_MOTOR_ID, FRONT_RIGHT_MOTOR_ID, BACK_LEFT_MOTOR_ID, BACK_RIGHT_MOTOR_ID);
+  private final Drivetrain drivetrain = new Drivetrain(FRONT_LEFT_MOTOR_ID, BACK_LEFT_MOTOR_ID, FRONT_RIGHT_MOTOR_ID, BACK_RIGHT_MOTOR_ID);
 
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
 
   public RobotContainer() {
-
     setDefaultCommands();
     setBindingsDriver();
     setBindingsManipulator();
@@ -44,8 +43,8 @@ public class RobotContainer {
   private void setDefaultCommands() {
     drivetrain.setDefaultCommand(new MainCommand(
       drivetrain,
-      () -> ProcessedAxisValue(driverController, Axis.kLeftX),   // strafe
-      () -> ProcessedAxisValue(driverController, Axis.kLeftY),   // forward
+      () -> ProcessedAxisValue(driverController, Axis.kLeftY),   // strafe
+      () -> ProcessedAxisValue(driverController, Axis.kLeftX),   // forward
       () -> ProcessedAxisValue(driverController, Axis.kRightX)   // rotate
     ));
   }

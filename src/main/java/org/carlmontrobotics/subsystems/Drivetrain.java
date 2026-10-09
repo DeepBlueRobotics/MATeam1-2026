@@ -37,8 +37,8 @@ public class Drivetrain extends SubsystemBase{
     backRight::set
 );
   }
-  public void driveCartesian(double xSpeed, double ySpeed, double zRotation) {
-        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation);
+  public void driveCartesian(double ySpeed, double xSpeed, double zRotation) {
+        mecanumDrive.driveCartesian(ySpeed, xSpeed, zRotation);
   }  
 
   @Override
