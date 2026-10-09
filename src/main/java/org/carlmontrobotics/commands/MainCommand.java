@@ -37,7 +37,7 @@ public class MainCommand extends Command {
   @Override
   public void execute() {
     
-    double forward = -forwardSupplier.getAsDouble();
+    double forward = forwardSupplier.getAsDouble();
     double strafe = -strafeSupplier.getAsDouble();
     double rotate = -rotateSupplier.getAsDouble();
     drivetrain.driveCartesian(forward, strafe, rotate);
