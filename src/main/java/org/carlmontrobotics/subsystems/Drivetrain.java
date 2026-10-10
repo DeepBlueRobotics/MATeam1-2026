@@ -40,11 +40,6 @@ public class Drivetrain extends SubsystemBase{
     // Right side motors usually need to be inverted for Mecanum
     frontRight.setInverted(true);
     backRight.setInverted(true);
-
-    frontLeft.setSmartCurrentLimit(40);
-    backLeft.setSmartCurrentLimit(40);
-    frontRight.setSmartCurrentLimit(40);
-    backRight.setSmartCurrentLimit(40);
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
