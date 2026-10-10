@@ -13,7 +13,8 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 import com.revrobotics.spark.SparkBase;
 
 // gyro / navx dependencies
-import com.kauailabs.navx.frc.AHRS;
+import com.studica.frc.AHRS;
+import com.studica.frc.AHRS.NavXComType;
 import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
@@ -37,6 +38,11 @@ public class Drivetrain extends SubsystemBase{
     // Right side motors usually need to be inverted for Mecanum
     frontRight.setInverted(true);
     backRight.setInverted(true);
+
+    frontLeft.setSmartCurrentLimit(40);
+    backLeft.setSmartCurrentLimit(40);
+    frontRight.setSmartCurrentLimit(40);
+    backRight.setSmartCurrentLimit(40);
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
@@ -44,7 +50,7 @@ public class Drivetrain extends SubsystemBase{
     frontRight::set, 
     backRight::set
   );
-    gyro = new AHRS(SPI.Port.kMXP);
+    gyro = new AHRS(NavXComType.kMXP_SPI);
     zeroGyroHeading();
   }
     public void drive(double xSpeed, double ySpeed, double zRotation) {
