@@ -10,10 +10,10 @@ import org.carlmontrobotics.commands.*;
 import static org.carlmontrobotics.Constants.OI;
 import static org.carlmontrobotics.Constants.Drivetrain.*;
 
-
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
+import edu.wpi.first.wpilibj.XboxController.Button;
 
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
