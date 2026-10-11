@@ -42,6 +42,7 @@ public class RobotContainer {
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
   MyRamp ramp = new MyRamp();
+  Drivetrain drivetrain = new Drivetrain();
 
 
   public RobotContainer() {
@@ -59,7 +60,9 @@ public class RobotContainer {
     //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
     //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
     // ));
-    drivetrain.setDefaultCommand(new MainCommand())
+    drivetrain.setDefaultCommand(new Drive(drivetrain, 
+    processedAxisValue(driverController, Axis.kLeftY), 
+    processedAxisValue(driverController, Axis.kRightY)));
     
   }
   private void setBindingsDriver() {}
@@ -106,7 +109,7 @@ public class RobotContainer {
    * @param axis The processed axis
    * @return The processed value.
    */
-  private double ProcessedAxisValue(GenericHID hid, Axis axis){
+  private double processedAxisValue(GenericHID hid, Axis axis){
     return inputProcessing(getStickValue(hid, axis));
   }
 }
