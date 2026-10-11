@@ -22,7 +22,7 @@ public class Drive extends Command {
     this.drivetrain = drivetrain;
     this.leftSpeed = leftSpeed;
     this.rightSpeed = rightSpeed;
-    addRequirements(this.drivetrain);
+    addRequirements(drivetrain);
 
   }
 
