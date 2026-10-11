@@ -6,12 +6,11 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.revrobotics.spark.SparkMax;
 
-
-//lib199
+// lib199
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
-//rev
+// rev
 import com.revrobotics.spark.SparkBase;
 
 // gyro / navx dependencies
@@ -46,9 +45,11 @@ public class Drivetrain extends SubsystemBase{
     backLeft::set,   
     frontRight::set, 
     backRight::set
-  );
+    );
+
     gyro = new AHRS(NavXComType.kMXP_SPI);
     zeroGyroHeading();
+    
   }
     public void drive(double xSpeed, double ySpeed, double zRotation) {
     if (isFieldOriented) {
@@ -59,18 +60,21 @@ public class Drivetrain extends SubsystemBase{
   }   
 
   public void changeMode() {
-  isFieldOriented = !isFieldOriented;
+    isFieldOriented = !isFieldOriented;
 }
   public void zeroGyroHeading() {
     gyro.reset();
   }
   public boolean getIsFieldOriented() {
-     return isFieldOriented;
+    return isFieldOriented;
   }
+  public double getHeadingDegrees() {
+        return -gyro.getAngle();
+    }
   @Override
   public void periodic() {
-    // This method will be called once per scheduler run
-  }
-  
+    SmartDashboard.putBoolean("Drivetrain/Field Oriented", isFieldOriented);
+    SmartDashboard.putNumber("Drivetrain/Gyro Angle (Degrees)", getHeadingDegrees());
     
+  }
 }

@@ -13,13 +13,15 @@ public class MainCommand extends Command {
   private final DoubleSupplier strafeSupplier;
   private final DoubleSupplier rotateSupplier;
 
-  /** Creates a new command. */
+  // new command
   public MainCommand(
+
     Drivetrain drivetrain, 
- 
+
     DoubleSupplier forwardSupplier,
     DoubleSupplier strafeSupplier,
     DoubleSupplier rotateSupplier
+
   ) {
 
     this.drivetrain = drivetrain;
@@ -29,12 +31,12 @@ public class MainCommand extends Command {
     this.rotateSupplier = rotateSupplier;
 
     addRequirements(drivetrain);
+
   }
 
   @Override
-  public void initialize() {
-  }
-
+  public void initialize() {}
+  
   @Override
   public void execute() {
     

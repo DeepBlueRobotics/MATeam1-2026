@@ -62,7 +62,6 @@ public class RobotContainer {
 
   /**
    * Flips an axis' Y coordinates upside down, but only if the select axis is a joystick axis
-   * 
    * @param hid The controller/plane joystick the axis is on
    * @param axis The processed axis
    * @return The processed value.
@@ -71,22 +70,17 @@ public class RobotContainer {
     return hid.getRawAxis(axis.value) * (axis == Axis.kLeftY || axis == Axis.kRightY ? -1 : 1);
   }
   /**
-   * Processes an input from the joystick into a value between -1 and 1, sinusoidally instead of linearly
-   * 
+   * Processes an input from the joystick into a value between -1 and 1
    * @param value The value to be processed.
    * @return The processed value.
    */
   private double inputProcessing(double value) {
-    double processedInput;
-    // processedInput =
-    // (((1-Math.cos(value*Math.PI))/2)*((1-Math.cos(value*Math.PI))/2))*(value/Math.abs(value));
-    processedInput = Math.copySign(((1 - Math.cos(value * Math.PI)) / 2) * ((1 - Math.cos(value * Math.PI)) / 2),
+    double processedInput;processedInput = Math.copySign(((1 - Math.cos(value * Math.PI)) / 2) * ((1 - Math.cos(value * Math.PI)) / 2),
         value);
     return processedInput;
   }
   /**
    * Combines both getStickValue and inputProcessing into a single function for processing joystick outputs
-   * 
    * @param hid The controller/plane joystick the axis is on
    * @param axis The processed axis
    * @return The processed value.

@@ -9,7 +9,6 @@ public final class Constants {
         public static final int BACK_RIGHT_MOTOR_ID = 3;
     }
     public static final class OI {
-        
         public static final class Driver {
             public static final int port = 0;
         }
