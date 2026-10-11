@@ -5,6 +5,7 @@ import org.carlmontrobotics.Constants.Drivetrain.*;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.revrobotics.spark.SparkMax;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 // lib199
 import org.carlmontrobotics.lib199.MotorConfig;
