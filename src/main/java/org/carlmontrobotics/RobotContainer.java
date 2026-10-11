@@ -4,10 +4,12 @@
 
 package org.carlmontrobotics;
 
-//199 files
-// import org.carlmontrobotics.subsystems.*;
-// import org.carlmontrobotics.commands.*;
+// 199 files
+import org.carlmontrobotics.subsystems.*;
+import org.carlmontrobotics.commands.*;
+
 import static org.carlmontrobotics.Constants.OI;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -19,18 +21,28 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.PrintCommand;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj.XboxController.Button;
 
 //control bindings
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.POVButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.carlmontrobotics.commands.RampBackward; 
+import org.carlmontrobotics.commands.RampForward;
+import org.carlmontrobotics.commands.RampStop;
+import org.carlmontrobotics.subsystems.MyRamp;
+
 
 public class RobotContainer {
 
   //1. using GenericHID allows us to use different kinds of controllers
   //2. Use absolute paths from constants to reduce confusion
+
+  // add this here: private final myRamp = new MyRamp();
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
+  MyRamp ramp = new MyRamp();
+
 
   public RobotContainer() {
 
@@ -49,8 +61,14 @@ public class RobotContainer {
     // ));
   }
   private void setBindingsDriver() {}
-  private void setBindingsManipulator() {}
-
+  private void setBindingsManipulator() {
+    // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampForward()).onFalse(new StopRamp());
+    // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampBackward()).onFalse(new StopRamp());
+    // /** 
+    new JoystickButton(manipulatorController, Button.kLeftBumper.value).whileTrue(new RampForward(ramp));
+    new JoystickButton(manipulatorController, Button.kRightBumper.value).whileTrue(new RampBackward(ramp));
+  }
+    
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
   }
