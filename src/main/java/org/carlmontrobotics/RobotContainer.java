@@ -59,6 +59,8 @@ public class RobotContainer {
     //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
     //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
     // ));
+    drivetrain.setDefaultCommand(new MainCommand())
+    
   }
   private void setBindingsDriver() {}
   private void setBindingsManipulator() {
