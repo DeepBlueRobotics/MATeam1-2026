@@ -18,8 +18,8 @@ public class Drivetrain extends SubsystemBase {
   SparkBase rightMotor;
 
   public Drivetrain() {
-    leftMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
-    rightMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
+    leftMotor = MotorControllerFactory.createSpark(12, MotorConfig.NEO_550);
+    rightMotor = MotorControllerFactory.createSpark(13, MotorConfig.NEO_550);
 
   }
 

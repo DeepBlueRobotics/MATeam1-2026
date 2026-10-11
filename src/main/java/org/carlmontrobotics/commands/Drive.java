@@ -14,9 +14,10 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class Drive extends Command {
   /** Creates a new Drive. */
   Drivetrain drivetrain;
-  double leftSpeed;
-  double rightSpeed;
-  public Drive(Drivetrain drivetrain, double leftSpeed, double rightSpeed) {
+  DoubleSupplier leftSpeed;
+  DoubleSupplier rightSpeed;
+
+  public Drive(Drivetrain drivetrain, DoubleSupplier leftSpeed, DoubleSupplier rightSpeed) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.drivetrain = drivetrain;
     this.leftSpeed = leftSpeed;
@@ -28,7 +29,7 @@ public class Drive extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    drivetrain.drive(leftSpeed, rightSpeed);
+    drivetrain.drive(leftSpeed.getAsDouble(), rightSpeed.getAsDouble());
   }
 
   // Called every time the scheduler runs while the command is scheduled.
