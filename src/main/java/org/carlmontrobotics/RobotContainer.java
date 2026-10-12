@@ -29,29 +29,27 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class RobotContainer {
 
-  private final Drivetrain drivetrain = new Drivetrain(FRONT_LEFT_MOTOR_ID, BACK_LEFT_MOTOR_ID, FRONT_RIGHT_MOTOR_ID, BACK_RIGHT_MOTOR_ID);
-
+  private final Drivetrain drivetrain = new Drivetrain();
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
 
   public RobotContainer() {
+    SmartDashboard.setDefaultBoolean("Field Oriented", true);
     setDefaultCommands();
     setBindingsDriver();
     setBindingsManipulator();
   }
 
   private void setDefaultCommands() {
-    drivetrain.setDefaultCommand(new MainCommand(
+    drivetrain.setDefaultCommand(new TeleopDrive(
       drivetrain,
-      () -> processedAxisValue(driverController, Axis.kLeftY),   // strafe
-      () -> processedAxisValue(driverController, Axis.kLeftX),   // forward
+      () -> processedAxisValue(driverController, Axis.kLeftY),   // foward
+      () -> processedAxisValue(driverController, Axis.kLeftX),   // strafe
       () -> processedAxisValue(driverController, Axis.kRightX)   // rotate
     ));
   }
   private void setBindingsDriver() {
-    new JoystickButton(driverController, Button.kA.value)
-        .onTrue(new InstantCommand(drivetrain::changeMode, drivetrain));
-    new JoystickButton(driverController, Button.kY.value)
+    new JoystickButton(driverController, OI.Driver.ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
   }
   private void setBindingsManipulator() {}

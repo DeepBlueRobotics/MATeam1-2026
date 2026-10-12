@@ -27,15 +27,16 @@ public class Drivetrain extends SubsystemBase{
     private SparkBase backRight;
 
     private MecanumDrive mecanumDrive;
+    private static final MotorConfig DRIVE_MOTOR_TYPE = MotorConfig.NEO;
 
     private final AHRS gyro;
-    private boolean isFieldOriented = true; 
+    
 
-  public Drivetrain(int FRONT_LEFT_MOTOR_ID, int BACK_LEFT_MOTOR_ID, int FRONT_RIGHT_MOTOR_ID, int BACK_RIGHT_MOTOR_ID) {
-    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
-    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
+  public Drivetrain() {
+    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,DRIVE_MOTOR_TYPE);
+    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,DRIVE_MOTOR_TYPE);
+    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,DRIVE_MOTOR_TYPE);
+    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,DRIVE_MOTOR_TYPE);
 
     // Right side motors usually need to be inverted for Mecanum
     frontRight.setInverted(true);
@@ -52,30 +53,28 @@ public class Drivetrain extends SubsystemBase{
     zeroGyroHeading();
     
   }
-    public void drive(double xSpeed, double ySpeed, double zRotation) {
-    if (isFieldOriented) {
-      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
-    } else {
-      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
-    }
-  }   
 
-  public void changeMode() {
-    isFieldOriented = !isFieldOriented;
-}
+  public void drive(double xSpeed, double ySpeed, double zRotation, boolean fieldOriented) {
+    if (fieldOriented) {
+        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
+    } else {
+        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.kZero);
+    }
+  }
+
+    
+
+  
   public void zeroGyroHeading() {
     gyro.reset();
-  }
-  public boolean getIsFieldOriented() {
-    return isFieldOriented;
   }
   public double getHeadingDegrees() {
         return -gyro.getAngle();
     }
   @Override
   public void periodic() {
-    SmartDashboard.putBoolean("Drivetrain/Field Oriented", isFieldOriented);
+    boolean mode = SmartDashboard.getBoolean("Field Oriented", true);
+    SmartDashboard.putBoolean("Drivetrain/Field Oriented", mode);
     SmartDashboard.putNumber("Drivetrain/Gyro Angle (Degrees)", getHeadingDegrees());
-    
   }
 }

@@ -4,8 +4,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import java.util.function.DoubleSupplier;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
-public class MainCommand extends Command {
+public class TeleopDrive extends Command {
 
   private final Drivetrain drivetrain;
   
@@ -14,7 +15,7 @@ public class MainCommand extends Command {
   private final DoubleSupplier rotateSupplier;
 
   // new command
-  public MainCommand(
+  public TeleopDrive(
 
     Drivetrain drivetrain, 
 
@@ -40,16 +41,19 @@ public class MainCommand extends Command {
   @Override
   public void execute() {
     
-    double forward = MathUtil.applyDeadband(forwardSupplier.getAsDouble(), 0.05);
-    double strafe  = MathUtil.applyDeadband(-strafeSupplier.getAsDouble(), 0.05); 
-    double rotate  = MathUtil.applyDeadband(-rotateSupplier.getAsDouble(), 0.05);
+    double forward = MathUtil.applyDeadband(-forwardSupplier.getAsDouble(), 0.05);
+    double strafe  = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), 0.05); 
+    double rotate  = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), 0.05);
     
-    drivetrain.drive(forward, strafe, rotate);
+    
+    boolean fieldOrientedMode = SmartDashboard.getBoolean("Field Oriented", true);
+    
+    drivetrain.drive(forward, strafe, rotate, fieldOrientedMode);
   }
 
   @Override
   public void end(boolean interrupted) {
-    drivetrain.drive(0, 0, 0);
+    drivetrain.drive(0, 0, 0, false);
   }
 
   @Override

@@ -11,6 +11,7 @@ public final class Constants {
     public static final class OI {
         public static final class Driver {
             public static final int port = 0;
+            public static final int ZERO_GYRO_BUTTON = Button.kY.value;
         }
         public static final class Manipulator {
             public static final int port = 1;
