@@ -27,16 +27,15 @@ public class Drivetrain extends SubsystemBase{
     private SparkBase backRight;
 
     private MecanumDrive mecanumDrive;
-    private static final MotorConfig DRIVE_MOTOR_TYPE = MotorConfig.NEO;
 
     private final AHRS gyro;
     
 
   public Drivetrain() {
-    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,DRIVE_MOTOR_TYPE);
-    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,DRIVE_MOTOR_TYPE);
-    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,DRIVE_MOTOR_TYPE);
-    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,DRIVE_MOTOR_TYPE);
+    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
+    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
+    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
 
     // Right side motors usually need to be inverted for Mecanum
     frontRight.setInverted(true);

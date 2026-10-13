@@ -34,7 +34,6 @@ public class RobotContainer {
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
 
   public RobotContainer() {
-    SmartDashboard.setDefaultBoolean("Field Oriented", true);
     setDefaultCommands();
     setBindingsDriver();
     setBindingsManipulator();
