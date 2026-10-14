@@ -49,6 +49,11 @@ public class RobotContainer {
   private void setBindingsDriver() {
     new JoystickButton(driverController, OI.Driver.ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
+    new JoystickButton(driverController, OI.Driver.SLOW_MODE_BUTTON)
+        .whileTrue(Commands.startEnd(
+            () -> drivetrain.slowMode(true),
+            () -> drivetrain.slowMode(false),
+        drivetrain ));
   }
   private void setBindingsManipulator() {}
 
@@ -71,7 +76,8 @@ public class RobotContainer {
    * @return The processed value.
    */
   private double inputProcessing(double value) {
-    double processedInput;processedInput = Math.copySign(((1 - Math.cos(value * Math.PI)) / 2) * ((1 - Math.cos(value * Math.PI)) / 2),
+    double processedInput;
+    processedInput = Math.copySign(((1 - Math.cos(value * Math.PI)) / 2) * ((1 - Math.cos(value * Math.PI)) / 2),
         value);
     return processedInput;
   }
