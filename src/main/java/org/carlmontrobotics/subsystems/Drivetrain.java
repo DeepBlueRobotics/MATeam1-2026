@@ -36,6 +36,8 @@ public class Drivetrain extends SubsystemBase{
     private final SparkMaxConfig leftConfig;
     private final SparkMaxConfig rightConfig;
 
+    private double speedMultiplier = 1.0;
+
   public Drivetrain() {
 
     frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
@@ -70,6 +72,10 @@ public class Drivetrain extends SubsystemBase{
     }
   }
   public void drive(double xSpeed, double ySpeed, double zRotation) {
+    xSpeed *= speedMultiplier;
+    ySpeed *= speedMultiplier;
+    zRotation *= speedMultiplier;
+      
     if (isFieldOriented) {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
     } else {
@@ -79,16 +85,23 @@ public class Drivetrain extends SubsystemBase{
 
   public void changeMode() {
     isFieldOriented = !isFieldOriented;
-}
+  }
   public void zeroGyroHeading() {
     gyro.reset();
+  }
+  public void slowMode(boolean active) {
+    if (active) {
+      speedMultiplier = 0.5;
+    } else {
+      speedMultiplier = 1.0;
+    } 
   }
   public boolean getIsFieldOriented() {
     return isFieldOriented;
   }
   public double getHeadingDegrees() {
     return -gyro.getAngle();
-    }
+  }
 
   @Override
   public void periodic() {
