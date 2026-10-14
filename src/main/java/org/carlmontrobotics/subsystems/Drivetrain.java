@@ -30,7 +30,7 @@ public class Drivetrain extends SubsystemBase{
 
     private final AHRS gyro;
     private boolean isFieldOriented = true; 
-    
+
     SparkBaseConfig leftConfig;
     SparkBaseConfig rightConfig;
 
@@ -39,7 +39,7 @@ public class Drivetrain extends SubsystemBase{
     frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
     frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);\
+    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
 
     rightConfig = new SparkBaseConfig();
     rightConfig.inverted(true);
