@@ -31,7 +31,6 @@ public class Drivetrain extends SubsystemBase{
     private final AHRS gyro;
 
   public Drivetrain() {
-    drivetrainConfig = new MotorControllerFactory    
     frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
     frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
