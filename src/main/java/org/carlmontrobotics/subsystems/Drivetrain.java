@@ -1,7 +1,7 @@
 package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import org.carlmontrobotics.Constants.Drivetrain.*;
+import org.carlmontrobotics.Constants.DrivetrainC.*;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.revrobotics.spark.SparkMax;
@@ -29,7 +29,9 @@ public class Drivetrain extends SubsystemBase{
     private MecanumDrive mecanumDrive;
 
     private final AHRS gyro;
-    
+
+    Config drivetrainConfig = MotorControllerFactor.createConfig(MotorConfig.NEO);
+
 
   public Drivetrain() {
     frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
@@ -38,8 +40,8 @@ public class Drivetrain extends SubsystemBase{
     backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
 
     // Right side motors usually need to be inverted for Mecanum
-    frontRight.setInverted(true);
-    backRight.setInverted(true);
+    frontRight.inverted(true);
+    backRight.inverted(true);
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
@@ -61,9 +63,6 @@ public class Drivetrain extends SubsystemBase{
     }
   }
 
-    
-
-  
   public void zeroGyroHeading() {
     gyro.reset();
   }

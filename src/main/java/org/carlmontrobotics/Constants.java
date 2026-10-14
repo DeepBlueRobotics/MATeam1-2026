@@ -1,7 +1,7 @@
 package org.carlmontrobotics;
 
 public final class Constants {
-    public static final class Drivetrain{
+    public static final class DrivetrainC {
         public static final double MAX_SPEED_MPS = 2;
         public static final int FRONT_LEFT_MOTOR_ID = 0;
         public static final int FRONT_RIGHT_MOTOR_ID = 1;
