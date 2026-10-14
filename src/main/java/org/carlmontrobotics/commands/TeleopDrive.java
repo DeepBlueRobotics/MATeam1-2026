@@ -32,7 +32,6 @@ public class TeleopDrive extends Command {
     this.rotateSupplier = rotateSupplier;
 
     addRequirements(drivetrain);
-
   }
 
   @Override
@@ -47,6 +46,10 @@ public class TeleopDrive extends Command {
     
     
     boolean fieldOrientedMode = SmartDashboard.getBoolean("Field Oriented", true);
+
+    if (drivetrain.getIsFieldOriented() != fieldOrientedMode) {
+      drivetrain.changeMode();
+    }
     
     drivetrain.drive(forward, strafe, rotate);
   }

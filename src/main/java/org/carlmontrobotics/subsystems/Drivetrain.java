@@ -1,11 +1,13 @@
 package org.carlmontrobotics.subsystems;
 
+// wpilib
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.carlmontrobotics.Constants; 
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
-import com.revrobotics.spark.SparkMax;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig;
 
 // lib199
 import org.carlmontrobotics.lib199.MotorConfig;
@@ -29,7 +31,7 @@ public class Drivetrain extends SubsystemBase{
     private MecanumDrive mecanumDrive;
 
     private final AHRS gyro;
-    private boolean isFieldOriented = true; 
+    private boolean isFieldOriented; 
 
     SparkBaseConfig leftConfig;
     SparkBaseConfig rightConfig;
@@ -46,11 +48,9 @@ public class Drivetrain extends SubsystemBase{
     leftConfig = new SparkBaseConfig();
     leftConfig.inverted(false);
 
-    frontLeft.configure(leftConfig);
-    backLeft.configure(leftConfig);
-    frontRight.configure(rightConfig);
-    backRight.configure(rightConfig);
-  
+    applyConfig(leftConfig, frontLeft, backLeft);
+    applyConfig(rightConfig, frontRight, backRight);
+
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
     backLeft::set,   
@@ -58,11 +58,18 @@ public class Drivetrain extends SubsystemBase{
     backRight::set
     );
 
+    isFieldOriented = true;
     gyro = new AHRS(NavXComType.kMXP_SPI);
     zeroGyroHeading();
-    
+
+    SmartDashboard.setDefaultBoolean("Drivetrain/Field Oriented", true);
   }
-    public void drive(double xSpeed, double ySpeed, double zRotation) {
+  private void applyConfig(SparkBaseConfig config, SparkBase... motors){
+    for (SparkBase motor : motors) {
+        motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
+    }
+  }
+  public void drive(double xSpeed, double ySpeed, double zRotation) {
     if (isFieldOriented) {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
     } else {
@@ -80,12 +87,11 @@ public class Drivetrain extends SubsystemBase{
     return isFieldOriented;
   }
   public double getHeadingDegrees() {
-        return -gyro.getAngle();
+    return -gyro.getAngle();
     }
 
   @Override
   public void periodic() {
-    isFieldOriented = SmartDashboard.getBoolean("Field Oriented", true);
     SmartDashboard.putBoolean("Drivetrain/Field Oriented", isFieldOriented);
     SmartDashboard.putNumber("Drivetrain/Gyro Angle (Degrees)", getHeadingDegrees());
   }
