@@ -31,7 +31,7 @@ public class Drivetrain extends SubsystemBase{
     private final AHRS gyro;
     private boolean isFieldOriented = true; 
 
-  public Drivetrain(int FRONT_LEFT_MOTOR_ID, int BACK_LEFT_MOTOR_ID, int FRONT_RIGHT_MOTOR_ID, int BACK_RIGHT_MOTOR_ID) {
+  public Drivetrain() {
     frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
     frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
@@ -53,7 +53,7 @@ public class Drivetrain extends SubsystemBase{
     
   }
     public void drive(double xSpeed, double ySpeed, double zRotation) {
-    if (isFieldOriented) {
+    if (fieldOriented) {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
     } else {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());

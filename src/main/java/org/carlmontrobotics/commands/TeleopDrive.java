@@ -48,12 +48,12 @@ public class TeleopDrive extends Command {
     
     boolean fieldOrientedMode = SmartDashboard.getBoolean("Field Oriented", true);
     
-    drivetrain.drive(forward, strafe, rotate, fieldOrientedMode);
+    drivetrain.drive(forward, strafe, rotate);
   }
 
   @Override
   public void end(boolean interrupted) {
-    drivetrain.drive(0, 0, 0, false);
+    drivetrain.drive(0, 0, 0);
   }
 
   @Override
