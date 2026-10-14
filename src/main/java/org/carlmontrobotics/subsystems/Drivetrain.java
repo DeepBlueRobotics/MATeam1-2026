@@ -1,7 +1,7 @@
 package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import org.carlmontrobotics.Constants.Drivetrain.*;
+import org.carlmontrobotics.Constants.DrivetrainC.*;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.revrobotics.spark.SparkMax;
