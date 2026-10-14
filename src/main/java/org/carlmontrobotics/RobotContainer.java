@@ -8,7 +8,7 @@ package org.carlmontrobotics;
 import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.commands.*;
 import org.carlmontrobotics.Constants.OI;
-import org.carlmontrobotics.Constants.Drivetrain.*;
+import org.carlmontrobotics.Constants.DrivetrainC.*;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
