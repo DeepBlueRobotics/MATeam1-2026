@@ -33,8 +33,8 @@ public class Drivetrain extends SubsystemBase{
     private final AHRS gyro;
     private boolean isFieldOriented; 
 
-    SparkBaseConfig leftConfig;
-    SparkBaseConfig rightConfig;
+    private final SparkMaxConfig leftConfig;
+    private final SparkMaxConfig rightConfig;
 
   public Drivetrain() {
 
@@ -64,7 +64,7 @@ public class Drivetrain extends SubsystemBase{
 
     SmartDashboard.setDefaultBoolean("Drivetrain/Field Oriented", true);
   }
-  private void applyConfig(SparkBaseConfig config, SparkBase... motors){
+  private void applyConfig(SparkMaxConfig config, SparkBase... motors){
     for (SparkBase motor : motors) {
         motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
     }
