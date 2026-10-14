@@ -7,8 +7,8 @@ package org.carlmontrobotics;
 //199 files
 import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.commands.*;
-import static org.carlmontrobotics.Constants.OI;
-import static org.carlmontrobotics.Constants.Drivetrain.*;
+import org.carlmontrobotics.Constants.OI;
+import org.carlmontrobotics.Constants.Drivetrain.*;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
