@@ -32,10 +32,10 @@ public class Drivetrain extends SubsystemBase{
     private boolean isFieldOriented = true; 
 
   public Drivetrain() {
-    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
-    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
+    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.neo);
+    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.neo);
+    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.neo);
+    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.neo);
 
     // Right side motors usually need to be inverted for Mecanum
     frontRight.setInverted(true);
@@ -53,7 +53,7 @@ public class Drivetrain extends SubsystemBase{
     
   }
     public void drive(double xSpeed, double ySpeed, double zRotation) {
-    if (fieldOriented) {
+    if (isFieldOriented) {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
     } else {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
@@ -75,8 +75,8 @@ public class Drivetrain extends SubsystemBase{
 
   @Override
   public void periodic() {
-    boolean mode = SmartDashboard.getBoolean("Field Oriented", true);
-    SmartDashboard.putBoolean("Drivetrain/Field Oriented", mode);
+    isFieldOriented = SmartDashboard.getBoolean("Field Oriented", true);
+    SmartDashboard.putBoolean("Drivetrain/Field Oriented", isFieldOriented);
     SmartDashboard.putNumber("Drivetrain/Gyro Angle (Degrees)", getHeadingDegrees());
   }
 }
