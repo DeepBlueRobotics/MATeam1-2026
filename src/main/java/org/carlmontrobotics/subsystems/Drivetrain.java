@@ -30,10 +30,8 @@ public class Drivetrain extends SubsystemBase{
 
     private final AHRS gyro;
 
-    Config drivetrainConfig = MotorControllerFactor.createConfig(MotorConfig.NEO);
-
-
   public Drivetrain() {
+    drivetrainConfig = new MotorControllerFactory    
     frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
     frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
@@ -52,7 +50,6 @@ public class Drivetrain extends SubsystemBase{
 
     gyro = new AHRS(NavXComType.kMXP_SPI);
     zeroGyroHeading();
-    
   }
 
   public void drive(double xSpeed, double ySpeed, double zRotation, boolean fieldOriented) {
@@ -69,6 +66,7 @@ public class Drivetrain extends SubsystemBase{
   public double getHeadingDegrees() {
         return -gyro.getAngle();
     }
+
   @Override
   public void periodic() {
     boolean mode = SmartDashboard.getBoolean("Field Oriented", true);
