@@ -1,7 +1,7 @@
 package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import org.carlmontrobotics.Constants.DrivetrainC.*;
+import org.carlmontrobotics.Constants.Drivetrain.*;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.revrobotics.spark.SparkMax;
@@ -29,17 +29,18 @@ public class Drivetrain extends SubsystemBase{
     private MecanumDrive mecanumDrive;
 
     private final AHRS gyro;
+    private boolean isFieldOriented = true; 
 
-  public Drivetrain() {
+  public Drivetrain(int FRONT_LEFT_MOTOR_ID, int BACK_LEFT_MOTOR_ID, int FRONT_RIGHT_MOTOR_ID, int BACK_RIGHT_MOTOR_ID) {
+    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
+    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
+    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
+    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
 
-    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
-    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
-
-    fronRight.inverted(true);
-    backRight.inverted(true);   
-
+    // Right side motors usually need to be inverted for Mecanum
+    frontRight.setInverted(true);
+    backRight.setInverted(true);
+  
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
     backLeft::set,   
@@ -49,18 +50,24 @@ public class Drivetrain extends SubsystemBase{
 
     gyro = new AHRS(NavXComType.kMXP_SPI);
     zeroGyroHeading();
+    
   }
-
-  public void drive(double xSpeed, double ySpeed, double zRotation, boolean fieldOriented) {
-    if (fieldOriented) {
-        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
+    public void drive(double xSpeed, double ySpeed, double zRotation) {
+    if (isFieldOriented) {
+      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
     } else {
-        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.kZero);
+      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
     }
-  }
+  }   
 
+  public void changeMode() {
+    isFieldOriented = !isFieldOriented;
+}
   public void zeroGyroHeading() {
     gyro.reset();
+  }
+  public boolean getIsFieldOriented() {
+    return isFieldOriented;
   }
   public double getHeadingDegrees() {
         return -gyro.getAngle();
