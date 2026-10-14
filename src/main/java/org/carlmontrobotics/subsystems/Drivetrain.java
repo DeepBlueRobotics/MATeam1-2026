@@ -1,7 +1,7 @@
 package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import org.carlmontrobotics.Constants.DrivetrainC;
+import org.carlmontrobotics.Constants; 
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import com.revrobotics.spark.SparkMax;
@@ -32,10 +32,10 @@ public class Drivetrain extends SubsystemBase{
     private boolean isFieldOriented = true; 
 
   public Drivetrain() {
-    frontLeft = MotorControllerFactory.createSpark(FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
-    backLeft = MotorControllerFactory.createSpark(BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
+    frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
+    backLeft = MotorControllerFactory.createSpark(BConstants.DrivetrainC.ACK_LEFT_MOTOR_ID,MotorConfig.NEO);
+    frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
+    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
 
     // Right side motors usually need to be inverted for Mecanum
     frontRight.setInverted(true);
