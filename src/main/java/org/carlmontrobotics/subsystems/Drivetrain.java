@@ -43,9 +43,9 @@ public class Drivetrain extends SubsystemBase{
     frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
     backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
 
-    rightConfig = new SparkBaseConfig();
+    rightConfig = new SparkMaxConfig();
     rightConfig.inverted(true);
-    leftConfig = new SparkBaseConfig();
+    leftConfig = new SparkMaxConfig();
     leftConfig.inverted(false);
 
     applyConfig(leftConfig, frontLeft, backLeft);
