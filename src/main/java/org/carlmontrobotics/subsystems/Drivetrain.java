@@ -30,18 +30,26 @@ public class Drivetrain extends SubsystemBase{
 
     private final AHRS gyro;
     private boolean isFieldOriented = true; 
-    // SparkBaseConfig drivetrainConfig;
+    
+    SparkBaseConfig leftConfig;
+    SparkBaseConfig rightConfig;
 
   public Drivetrain() {
 
     frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
     frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
+    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);\
 
-    // Right side motors usually need to be inverted for Mecanum
-    frontRight.setInverted(true);
-    backRight.setInverted(true);
+    rightConfig = new SparkBaseConfig();
+    rightConfig.inverted(true);
+    leftConfig = new SparkBaseConfig();
+    leftConfig.inverted(false);
+
+    frontLeft.configure(leftConfig);
+    backLeft.configure(leftConfig);
+    frontRight.configure(rightConfig);
+    backRight.configure(rightConfig);
   
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
