@@ -110,8 +110,8 @@ public class Drivetrain extends SubsystemBase{
     return -gyro.getAngle() - gyroOffset;
   }
 public double getSpeed(){
-    xSpeed = Math.abs(gyro.getVelocityX());
-    ySpeed = Math.abs(gyro.getVelocityY());
+    double xSpeed = Math.abs(gyro.getVelocityX());
+    double ySpeed = Math.abs(gyro.getVelocityY());
     return Math.sqrt(Math.pow(xSpeed, 2) + Math.pow(ySpeed, 2));
 }
 
