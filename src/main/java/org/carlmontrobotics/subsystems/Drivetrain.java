@@ -41,10 +41,10 @@ public class Drivetrain extends SubsystemBase{
 
   public Drivetrain() {
 
-    frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,MotorConfig.NEO);
-    backLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_LEFT_MOTOR_ID,MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID,MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID,MotorConfig.NEO);
+    frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
+    backLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
+    frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
+    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
 
     rightConfig = new SparkMaxConfig();
     rightConfig.inverted(true);
@@ -109,6 +109,11 @@ public class Drivetrain extends SubsystemBase{
   public double getHeadingDegrees() {
     return -gyro.getAngle() - gyroOffset;
   }
+public double getSpeed(){
+    xSpeed = Math.abs(gyro.getVelocityX());
+    ySpeed = Math.abs(gyro.getVelocityY());
+    return Math.sqrt(Math.pow(xSpeed, 2) + Math.pow(ySpeed, 2));
+}
 
   @Override
   public void periodic() {
@@ -119,5 +124,6 @@ public class Drivetrain extends SubsystemBase{
     super.initSendable(builder);
     builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, this::setIsFieldOriented);
     builder.addDoubleProperty("Gyro Angle (Degrees)", this::getHeadingDegrees, null);
+    builder.addDoubleProperty("Speed (m/s)", this::getSpeed, null);
   }
 }
