@@ -44,10 +44,6 @@ public class TeleopDrive extends Command {
     double strafe = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), DEAD_BAND_VALUE); 
     double rotate = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), DEAD_BAND_VALUE);
 
-    if (drivetrain.getIsFieldOriented() != fieldOrientedMode) {
-      drivetrain.changeMode(); 
-    }
-
     drivetrain.drive(forward, strafe, rotate);
   }
 
