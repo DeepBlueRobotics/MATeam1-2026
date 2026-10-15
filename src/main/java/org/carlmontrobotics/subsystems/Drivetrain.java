@@ -28,15 +28,16 @@ public class Drivetrain extends SubsystemBase{
     private SparkBase frontRight;
     private SparkBase backRight;
 
-    private MecanumDrive mecanumDrive;
-
-    private final AHRS gyro;
-    private boolean isFieldOriented; 
-
     private final SparkMaxConfig leftConfig;
     private final SparkMaxConfig rightConfig;
 
-    private double speedMultiplier = 1.0;
+    private MecanumDrive mecanumDrive;
+
+    private boolean isFieldOriented; 
+
+    private double speedMultiplier;
+    private final AHRS gyro;
+    private double gyroOffset;
 
   public Drivetrain() {
 
@@ -60,8 +61,11 @@ public class Drivetrain extends SubsystemBase{
     backRight::set
     );
 
+    speedMultiplier = 1.0;
     isFieldOriented = true;
     gyro = new AHRS(NavXComType.kMXP_SPI);
+    gyroOffset = 0.0;
+
     zeroGyroHeading();
 
     SmartDashboard.setDefaultBoolean("Drivetrain/Field Oriented", true);
@@ -77,7 +81,7 @@ public class Drivetrain extends SubsystemBase{
     zRotation *= speedMultiplier;
       
     if (isFieldOriented) {
-      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, gyro.getRotation2d());
+      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.fromDegrees(getHeadingDegrees()));
     } else {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
     }
@@ -87,7 +91,7 @@ public class Drivetrain extends SubsystemBase{
     isFieldOriented = !isFieldOriented;
   }
   public void zeroGyroHeading() {
-    gyro.reset();
+    gyroOffset = gyro.getAngle();
   }
   public void slowMode(boolean active) {
     if (active) {
@@ -100,7 +104,7 @@ public class Drivetrain extends SubsystemBase{
     return isFieldOriented;
   }
   public double getHeadingDegrees() {
-    return -gyro.getAngle();
+    return -gyro.getAngle() - gyroOffset;
   }
 
   @Override

@@ -16,15 +16,12 @@ public class TeleopDrive extends Command {
 
   // new command
   public TeleopDrive(
-
     Drivetrain drivetrain, 
-
+    
     DoubleSupplier forwardSupplier,
     DoubleSupplier strafeSupplier,
     DoubleSupplier rotateSupplier
-
   ) {
-
     this.drivetrain = drivetrain;
     
     this.forwardSupplier = forwardSupplier;
@@ -39,18 +36,16 @@ public class TeleopDrive extends Command {
   
   @Override
   public void execute() {
-    
-    double forward = MathUtil.applyDeadband(-forwardSupplier.getAsDouble(), 0.05);
-    double strafe  = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), 0.05); 
-    double rotate  = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), 0.05);
-    
-    
+    double forward = MathUtil.applyDeadband(forwardSupplier.getAsDouble(), 0.05);
+    double strafe = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), 0.05); 
+    double rotate = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), 0.05);
+
     boolean fieldOrientedMode = SmartDashboard.getBoolean("Field Oriented", true);
 
     if (drivetrain.getIsFieldOriented() != fieldOrientedMode) {
-      drivetrain.changeMode();
+      drivetrain.changeMode(); 
     }
-    
+
     drivetrain.drive(forward, strafe, rotate);
   }
 
