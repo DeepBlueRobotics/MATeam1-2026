@@ -111,7 +111,8 @@ public class Drivetrain extends SubsystemBase{
   }
 
   @Override
-  public void periodic() 
+  public void periodic() {
+  }
   
   @Override
   public void initSendable(SendableBuilder builder) {
