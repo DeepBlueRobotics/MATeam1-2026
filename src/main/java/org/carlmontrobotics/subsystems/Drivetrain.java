@@ -91,7 +91,7 @@ public class Drivetrain extends SubsystemBase{
   }
   public void slowMode(boolean active) {
     if (active) {
-      speedMultiplier = 0.5;
+      speedMultiplier = 0.4;
     } else {
       speedMultiplier = 1.0;
     } 
