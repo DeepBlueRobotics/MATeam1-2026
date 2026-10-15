@@ -5,9 +5,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.carlmontrobotics.Constants; 
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.config.SparkMaxConfig;
+import edu.wpi.first.util.sendable.SendableBuilder;
 
 // lib199
 import org.carlmontrobotics.lib199.MotorConfig;
@@ -15,6 +13,8 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 // rev
 import com.revrobotics.spark.SparkBase;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkMaxConfig;
 
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
@@ -67,8 +67,6 @@ public class Drivetrain extends SubsystemBase{
     gyroOffset = 0.0;
 
     zeroGyroHeading();
-
-    SmartDashboard.setDefaultBoolean("Drivetrain/Field Oriented", true);
   }
   private void applyConfig(SparkMaxConfig config, SparkBase... motors){
     for (SparkBase motor : motors) {
@@ -87,9 +85,14 @@ public class Drivetrain extends SubsystemBase{
     }
   }   
 
+  public void setIsFieldOriented(boolean isFieldOriented) {
+    this.isFieldOriented = isFieldOriented;
+  }
+
   public void changeMode() {
     isFieldOriented = !isFieldOriented;
   }
+
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle();
   }
@@ -108,8 +111,12 @@ public class Drivetrain extends SubsystemBase{
   }
 
   @Override
-  public void periodic() {
-    SmartDashboard.putBoolean("Drivetrain/Field Oriented", isFieldOriented);
-    SmartDashboard.putNumber("Drivetrain/Gyro Angle (Degrees)", getHeadingDegrees());
+  public void periodic() 
+  
+  @Override
+  public void initSendable(SendableBuilder builder) {
+    super.initSendable(builder);
+    builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, this::setIsFieldOriented);
+    builder.addDoubleProperty("Gyro Angle (Degrees)", this::getHeadingDegrees, null);
   }
 }

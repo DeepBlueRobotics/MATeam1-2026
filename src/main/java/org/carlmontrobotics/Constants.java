@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj.XboxController.Button;
 public final class Constants {
     public static final class DrivetrainC {
         public static final double MAX_SPEED_MPS = 4;
+        public static final double DEAD_BAND_VALUE = 0.05;
         public static final int FRONT_LEFT_MOTOR_ID = 1;
         public static final int FRONT_RIGHT_MOTOR_ID = 2;
         public static final int BACK_LEFT_MOTOR_ID = 3;

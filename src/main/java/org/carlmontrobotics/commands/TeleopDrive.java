@@ -1,10 +1,14 @@
 package org.carlmontrobotics.commands;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import java.util.function.DoubleSupplier;
 import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
+// wpilib
+import edu.wpi.first.wpilibj2.command.Command;
+
+// constants
+import static org.carlmontrobotics.Constants.DrivetrainC.DEAD_BAND_VALUE;
 
 public class TeleopDrive extends Command {
 
@@ -36,11 +40,9 @@ public class TeleopDrive extends Command {
   
   @Override
   public void execute() {
-    double forward = MathUtil.applyDeadband(forwardSupplier.getAsDouble(), 0.05);
-    double strafe = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), 0.05); 
-    double rotate = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), 0.05);
-
-    boolean fieldOrientedMode = SmartDashboard.getBoolean("Field Oriented", true);
+    double forward = MathUtil.applyDeadband(forwardSupplier.getAsDouble(), DEAD_BAND_VALUE);
+    double strafe = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), DEAD_BAND_VALUE); 
+    double rotate = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), DEAD_BAND_VALUE);
 
     if (drivetrain.getIsFieldOriented() != fieldOrientedMode) {
       drivetrain.changeMode(); 
