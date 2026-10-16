@@ -4,6 +4,7 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 import java.util.function.DoubleSupplier;
 import java.util.function.BooleanSupplier;
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.util.sendable.SendableBuilder;
 
 // wpilib
 import edu.wpi.first.wpilibj2.command.Command;
@@ -61,6 +62,12 @@ public class TeleopDrive extends Command {
   @Override
   public boolean isFinished() {
     return false;
+  }
+
+  @Override
+  public void initSendable(SendableBuilder builder) {
+    super.initSendable(builder);
+    builder.addBooleanProperty("Driver/Slow Mode Active", slowModeSupplier::getAsBoolean, null);
   }
 }
 

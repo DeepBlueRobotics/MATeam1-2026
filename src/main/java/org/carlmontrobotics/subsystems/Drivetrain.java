@@ -23,7 +23,7 @@ import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.RelativeEncoder;
+import com.revrobotics.RelativeEncoder;
 
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
@@ -74,13 +74,13 @@ public class Drivetrain extends SubsystemBase{
     leftConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
     rightConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
 
+    applyConfig(leftConfig, frontLeft, backLeft);
+    applyConfig(rightConfig, frontRight, backRight);
+
     frontLeftEncoder = frontLeft.getEncoder();
     backLeftEncoder = backLeft.getEncoder();
     frontRightEncoder = frontRight.getEncoder();
     backRightEncoder = backRight.getEncoder();
-    
-    applyConfig(leftConfig, frontLeft, backLeft);
-    applyConfig(rightConfig, frontRight, backRight);
 
     kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
     currentChassisSpeeds = new ChassisSpeeds();
@@ -112,7 +112,6 @@ public class Drivetrain extends SubsystemBase{
     System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
 
     isFieldOriented = true;
-    speedMultiplier = 1.0;
     gyroOffset = 0.0;
 
     zeroGyroHeading();
@@ -136,8 +135,8 @@ public class Drivetrain extends SubsystemBase{
   private MecanumDriveKinematics configureKinematics(double x, double y) {
     return new MecanumDriveKinematics(
         new Translation2d(x, y),    // Front Left
+        new Translation2d(-x, y), // Back Left
         new Translation2d(x, -y),   // Front Right
-        new Translation2d(-x, y),   // Back Left
         new Translation2d(-x, -y)   // Back Right
     );
 }
@@ -169,8 +168,8 @@ public class Drivetrain extends SubsystemBase{
   private MecanumDriveWheelSpeeds getCurrentWheelSpeeds() {
     return new MecanumDriveWheelSpeeds(
       frontLeftEncoder.getVelocity(),
-      frontRightEncoder.getVelocity(),
       backLeftEncoder.getVelocity(),
+      frontRightEncoder.getVelocity(),
       backRightEncoder.getVelocity()
       );
     }
@@ -199,8 +198,8 @@ public class Drivetrain extends SubsystemBase{
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
-    builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, this::setIsFieldOriented);
-    builder.addRunnableProperty("Zero Gyro Button", this::zeroGyroHeading, null);
+    builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, (value) -> this.setIsFieldOriented(value));
+    // builder.addRunnableProperty("Zero Gyro Button", this::zeroGyroHeading, null);
     
     // gyro
     builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
@@ -208,7 +207,6 @@ public class Drivetrain extends SubsystemBase{
     builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
     
     // velocities
-    builder.addDoubleProperty("Speeds/Speed Multiplier", () -> this.speedMultiplier, null);
     builder.addDoubleProperty("Speeds/XSpeed (m/s)", this::getXSpeed, null);
     builder.addDoubleProperty("Speeds/YSpeed (m/s)", this::getYSpeed, null);
     builder.addDoubleProperty("Speeds/Total Speed (m/s)", this::getSpeed, null);
