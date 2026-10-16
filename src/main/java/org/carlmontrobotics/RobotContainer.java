@@ -39,17 +39,13 @@ public class RobotContainer {
       drivetrain,
       () -> processedAxisValue(driverController, Axis.kLeftY),   // foward
       () -> processedAxisValue(driverController, Axis.kLeftX),   // strafe
-      () -> processedAxisValue(driverController, Axis.kRightX)   // rotate
+      () -> processedAxisValue(driverController, Axis.kRightX),   // rotate
+      () -> driverController.getRawButton(OI.Driver.SLOW_MODE_BUTTON) // slow mode
     ));
   }
   private void setBindingsDriver() {
     new JoystickButton(driverController, OI.Driver.ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
-    new JoystickButton(driverController, OI.Driver.SLOW_MODE_BUTTON)
-        .whileTrue(Commands.startEnd(
-            () -> drivetrain.slowMode(true),
-            () -> drivetrain.slowMode(false),
-        drivetrain ));
   }
   private void setBindingsManipulator() {}
 

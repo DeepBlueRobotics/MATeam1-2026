@@ -1,11 +1,18 @@
 package org.carlmontrobotics.subsystems;
 
+// kinematics
+import edu.wpi.first.math.kinematics.MecanumDriveKinematics;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+
 // wpilib
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import org.carlmontrobotics.Constants; 
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.util.sendable.SendableBuilder;
+import edu.wpi.first.wpilibj.Timer;
 
 // lib199
 import org.carlmontrobotics.lib199.MotorConfig;
@@ -15,6 +22,8 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.RelativeEncoder;
 
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
@@ -23,36 +32,58 @@ import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
     
-    private SparkBase frontLeft;
-    private SparkBase backLeft;
-    private SparkBase frontRight;
-    private SparkBase backRight;
+  // Motors & Encoders
+    private final SparkBase frontLeft;
+    private final SparkBase backLeft;
+    private final SparkBase frontRight;
+    private final SparkBase backRight;
 
+    private final RelativeEncoder frontLeftEncoder;
+    private final RelativeEncoder backLeftEncoder;
+    private final RelativeEncoder frontRightEncoder;
+    private final RelativeEncoder backRightEncoder;
+
+    // Kinematics & Chassis Speeds
+    private final MecanumDriveKinematics kinematics;
+    private ChassisSpeeds currentChassisSpeeds;
+
+    // Configurations
     private final SparkMaxConfig leftConfig;
     private final SparkMaxConfig rightConfig;
 
     private MecanumDrive mecanumDrive;
+    private final AHRS gyro;
 
     private boolean isFieldOriented; 
-
-    private double speedMultiplier;
-    private final AHRS gyro;
     private double gyroOffset;
 
   public Drivetrain() {
 
+    // initialize motors
     frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
     backLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
     frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
     backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
-
-    rightConfig = new SparkMaxConfig();
-    rightConfig.inverted(true);
+    
+    // initialize encoders
     leftConfig = new SparkMaxConfig();
+    rightConfig = new SparkMaxConfig();
     leftConfig.inverted(false);
+    rightConfig.inverted(true);
 
+    leftConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
+    rightConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
+
+    frontLeftEncoder = frontLeft.getEncoder();
+    backLeftEncoder = backLeft.getEncoder();
+    frontRightEncoder = frontRight.getEncoder();
+    backRightEncoder = backRight.getEncoder();
+    
     applyConfig(leftConfig, frontLeft, backLeft);
     applyConfig(rightConfig, frontRight, backRight);
+
+    kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
+    currentChassisSpeeds = new ChassisSpeeds();
 
     mecanumDrive = new MecanumDrive(
     frontLeft::set, 
@@ -61,29 +92,55 @@ public class Drivetrain extends SubsystemBase{
     backRight::set
     );
 
-    speedMultiplier = 1.0;
-    isFieldOriented = true;
     gyro = new AHRS(NavXComType.kMXP_SPI);
+
+    // gyro callibration 
+    double initTimestamp = Timer.getFPGATimestamp();
+    double currentTimestamp = initTimestamp;
+    while (gyro.isCalibrating() && currentTimestamp - initTimestamp < 10) {
+      currentTimestamp = Timer.getFPGATimestamp();
+      try {
+        Thread.sleep(1000); // Wait 1 second
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+        break;
+      }
+      System.out.println("Calibrating the gyro...");
+    }
+    gyro.reset();
+    System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
+    System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
+
+    isFieldOriented = true;
+    speedMultiplier = 1.0;
     gyroOffset = 0.0;
 
     zeroGyroHeading();
   }
-  private void applyConfig(SparkMaxConfig config, SparkBase... motors){
-    for (SparkBase motor : motors) {
-        motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
-    }
-  }
+
   public void drive(double xSpeed, double ySpeed, double zRotation) {
-    xSpeed *= speedMultiplier;
-    ySpeed *= speedMultiplier;
-    zRotation *= speedMultiplier;
-      
     if (isFieldOriented) {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.fromDegrees(getHeadingDegrees()));
     } else {
       mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
     }
-  }   
+  }  
+
+  private void applyConfig(SparkMaxConfig config, SparkBase... motors){
+      config.idleMode(IdleMode.kBrake);
+      for (SparkBase motor : motors) {
+          motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
+      }
+  } 
+
+  private MecanumDriveKinematics configureKinematics(double x, double y) {
+    return new MecanumDriveKinematics(
+        new Translation2d(x, y),    // Front Left
+        new Translation2d(x, -y),   // Front Right
+        new Translation2d(-x, y),   // Back Left
+        new Translation2d(-x, -y)   // Back Right
+    );
+}
 
   public void setIsFieldOriented(boolean isFieldOriented) {
     this.isFieldOriented = isFieldOriented;
@@ -96,34 +153,75 @@ public class Drivetrain extends SubsystemBase{
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle();
   }
-  public void slowMode(boolean active) {
-    if (active) {
-      speedMultiplier = 0.4;
-    } else {
-      speedMultiplier = 1.0;
-    } 
-  }
+
   public boolean getIsFieldOriented() {
     return isFieldOriented;
   }
+
   public double getHeadingDegrees() {
-    return -gyro.getAngle() - gyroOffset;
+    double gyroAngle = gyro.getAngle();
+      if (isFieldOriented) {
+          gyroAngle -= gyroOffset;
+      }
+      return Math.IEEEremainder(gyroAngle, 360);
   }
-public double getSpeed(){
-    double xSpeed = Math.abs(gyro.getVelocityX());
-    double ySpeed = Math.abs(gyro.getVelocityY());
-    return Math.sqrt(Math.pow(xSpeed, 2) + Math.pow(ySpeed, 2));
-}
+
+  private MecanumDriveWheelSpeeds getCurrentWheelSpeeds() {
+    return new MecanumDriveWheelSpeeds(
+      frontLeftEncoder.getVelocity(),
+      frontRightEncoder.getVelocity(),
+      backLeftEncoder.getVelocity(),
+      backRightEncoder.getVelocity()
+      );
+    }
+
+  public double getXSpeed() {
+    return currentChassisSpeeds.vxMetersPerSecond; 
+  }
+
+  public double getYSpeed() {
+    return currentChassisSpeeds.vyMetersPerSecond; 
+  }
+
+  public double getSpeed() {
+    return Math.hypot(currentChassisSpeeds.vxMetersPerSecond, currentChassisSpeeds.vyMetersPerSecond);
+  }
+
+  public void stop() {
+    mecanumDrive.stopMotor();
+  }
 
   @Override
   public void periodic() {
+    currentChassisSpeeds = kinematics.toChassisSpeeds(getCurrentWheelSpeeds());
   }
   
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
     builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, this::setIsFieldOriented);
-    builder.addDoubleProperty("Gyro Angle (Degrees)", this::getHeadingDegrees, null);
-    builder.addDoubleProperty("Speed (m/s)", this::getSpeed, null);
+    builder.addRunnableProperty("Zero Gyro Button", this::zeroGyroHeading, null);
+    
+    // gyro
+    builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
+    builder.addBooleanProperty("Gyro/Connected", gyro::isConnected, null);
+    builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
+    
+    // velocities
+    builder.addDoubleProperty("Speeds/Speed Multiplier", () -> this.speedMultiplier, null);
+    builder.addDoubleProperty("Speeds/XSpeed (m/s)", this::getXSpeed, null);
+    builder.addDoubleProperty("Speeds/YSpeed (m/s)", this::getYSpeed, null);
+    builder.addDoubleProperty("Speeds/Total Speed (m/s)", this::getSpeed, null);
+    
+    // motor monitoring
+    builder.addDoubleProperty("Motors/FL Output", frontLeft::getAppliedOutput, null);
+    builder.addDoubleProperty("Motors/BL Output", backLeft::getAppliedOutput, null);
+    builder.addDoubleProperty("Motors/FR Output", frontRight::getAppliedOutput, null);
+    builder.addDoubleProperty("Motors/BR Output", backRight::getAppliedOutput, null);
+
+    builder.addDoubleProperty("Motors/FL Current (A)", frontLeft::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/BL Current (A)", backLeft::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/FR Current (A)", frontRight::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/BR Current (A)", backRight::getOutputCurrent, null);
   }
 }

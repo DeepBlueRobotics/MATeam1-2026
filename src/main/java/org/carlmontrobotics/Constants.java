@@ -10,6 +10,15 @@ public final class Constants {
         public static final int FRONT_RIGHT_MOTOR_ID = 2;
         public static final int BACK_LEFT_MOTOR_ID = 3;
         public static final int BACK_RIGHT_MOTOR_ID = 4;
+
+        public static final double HALF_LENGTH = 0.3; // placeholder
+        public static final double HALF_WIDTH = 0.3; // placeholder
+
+        public static final double WHEEL_DIAMETER_METERS = 0.15; // placeholder
+        public static final double GEAR_REDUCTION = 8.5; // placeholder
+        public static final double POSITION_CONVERSION_FACTOR = (WHEEL_DIAMETER_METERS * Math.PI) / GEAR_REDUCTION;
+        public static final double VELOCITY_CONVERSION_FACTOR = POSITION_CONVERSION_FACTOR / 60.0;
+    
     }
     public static final class OI {
         public static final class Driver {
