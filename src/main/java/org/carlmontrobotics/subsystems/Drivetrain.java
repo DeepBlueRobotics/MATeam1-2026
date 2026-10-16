@@ -134,10 +134,10 @@ public class Drivetrain extends SubsystemBase{
 
   private MecanumDriveKinematics configureKinematics(double x, double y) {
     return new MecanumDriveKinematics(
-        new Translation2d(x, y),    // Front Left
-        new Translation2d(-x, y), // Back Left
-        new Translation2d(x, -y),   // Front Right
-        new Translation2d(-x, -y)   // Back Right
+        new Translation2d(x, y),   // Front Left
+        new Translation2d(x, -y),  // Front Right
+        new Translation2d(-x, y),  // Back Left
+        new Translation2d(-x, -y)  // Back Right
     );
 }
 
