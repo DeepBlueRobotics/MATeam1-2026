@@ -2,6 +2,7 @@ package org.carlmontrobotics.subsystems;
 
 // kinematics
 import edu.wpi.first.math.kinematics.MecanumDriveKinematics;
+import edu.wpi.first.math.kinematics.MecanumDriveOdometry;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
@@ -32,20 +33,22 @@ import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
     
-  // Motors & Encoders
+    // Motors
     private final SparkBase frontLeft;
     private final SparkBase backLeft;
     private final SparkBase frontRight;
     private final SparkBase backRight;
 
+    // Encoders
     private final RelativeEncoder frontLeftEncoder;
     private final RelativeEncoder backLeftEncoder;
     private final RelativeEncoder frontRightEncoder;
     private final RelativeEncoder backRightEncoder;
 
-    // Kinematics & Chassis Speeds
+    // kinematics and other things
     private final MecanumDriveKinematics kinematics;
     private ChassisSpeeds currentChassisSpeeds;
+    private final MecanumDriveOdometry odometry;
 
     // Configurations
     private final SparkMaxConfig leftConfig;
@@ -66,6 +69,11 @@ public class Drivetrain extends SubsystemBase{
     backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
     
     // initialize encoders
+    frontLeftEncoder = ((SparkMax) frontLeft).getEncoder();
+    backLeftEncoder = ((SparkMax) backLeft).getEncoder();
+    frontRightEncoder = ((SparkMax) frontRight).getEncoder();
+    backRightEncoder = ((SparkMax) backRight).getEncoder();
+
     leftConfig = new SparkMaxConfig();
     rightConfig = new SparkMaxConfig();
     leftConfig.inverted(false);
@@ -73,23 +81,25 @@ public class Drivetrain extends SubsystemBase{
 
     leftConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
     rightConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
+    leftConfig.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
+    rightConfig.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
 
     applyConfig(leftConfig, frontLeft, backLeft);
     applyConfig(rightConfig, frontRight, backRight);
 
-    frontLeftEncoder = frontLeft.getEncoder();
-    backLeftEncoder = backLeft.getEncoder();
-    frontRightEncoder = frontRight.getEncoder();
-    backRightEncoder = backRight.getEncoder();
-
     kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
     currentChassisSpeeds = new ChassisSpeeds();
+    odometry = new MecanumDriveOdometry(
+        kinematics, 
+        Rotation2d.fromDegrees(getHeadingDegrees()), 
+        getCurrentWheelPositions()
+    );
 
     mecanumDrive = new MecanumDrive(
-    frontLeft::set, 
-    backLeft::set,   
-    frontRight::set, 
-    backRight::set
+      frontLeft::set,  
+      backLeft::set,  
+      frontRight::set, 
+      backRight::set
     );
 
     gyro = new AHRS(NavXComType.kMXP_SPI);
@@ -135,8 +145,8 @@ public class Drivetrain extends SubsystemBase{
   private MecanumDriveKinematics configureKinematics(double x, double y) {
     return new MecanumDriveKinematics(
         new Translation2d(x, y),   // Front Left
-        new Translation2d(x, -y),  // Front Right
         new Translation2d(-x, y),  // Back Left
+        new Translation2d(x, -y),  // Front Right
         new Translation2d(-x, -y)  // Back Right
     );
 }
@@ -174,6 +184,15 @@ public class Drivetrain extends SubsystemBase{
       );
     }
 
+  private MecanumDriveWheelPositions getCurrentWheelPosition(){
+    return new MecanumDriveWheelPositions(
+      frontLeftEncoder.getPosition(),
+      backLeftEncoder.getPosition(),
+      frontRightEncoder.getPosition(),
+      backRightEncoder.getPosition()
+      );
+  }
+
   public double getXSpeed() {
     return currentChassisSpeeds.vxMetersPerSecond; 
   }
@@ -193,19 +212,26 @@ public class Drivetrain extends SubsystemBase{
   @Override
   public void periodic() {
     currentChassisSpeeds = kinematics.toChassisSpeeds(getCurrentWheelSpeeds());
+    odometry.update(Rotation2d.fromDegrees(getHeadingDegrees()),getCurrentWheelPosition());
   }
   
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
     builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, (value) -> this.setIsFieldOriented(value));
-    // builder.addRunnableProperty("Zero Gyro Button", this::zeroGyroHeading, null);
     
     // gyro
     builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
     builder.addBooleanProperty("Gyro/Connected", gyro::isConnected, null);
     builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
     
+    // odometry
+    builder.addDoubleArrayProperty("Robot Position (X, Y, Rotation)", 
+      () -> new double[] { 
+        odometry.getPoseMeters().getX(), 
+        odometry.getPoseMeters().getY(), 
+        odometry.getPoseMeters().getRotation().getDegrees() }, null);
+
     // velocities
     builder.addDoubleProperty("Speeds/XSpeed (m/s)", this::getXSpeed, null);
     builder.addDoubleProperty("Speeds/YSpeed (m/s)", this::getYSpeed, null);
