@@ -92,7 +92,7 @@ public class Drivetrain extends SubsystemBase{
     odometry = new MecanumDriveOdometry(
         kinematics, 
         Rotation2d.fromDegrees(getHeadingDegrees()), 
-        getCurrentWheelPositions()
+        getCurrentWheelPosition()
     );
 
     mecanumDrive = new MecanumDrive(
