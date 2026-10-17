@@ -11,6 +11,10 @@ import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
 import edu.wpi.first.wpilibj.XboxController.Button;
 
+//math
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -43,10 +47,15 @@ public class RobotContainer {
       () -> driverController.getRawButton(OI.Driver.SLOW_MODE_BUTTON) // slow mode
     ));
   }
+
   private void setBindingsDriver() {
     new JoystickButton(driverController, OI.Driver.ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
+    new JoystickButton(driverController, OI.Driver.RESET_ODOMETRY_BUTTON)
+        .onTrue(new InstantCommand(
+            () -> drivetrain.resetOdometry(new Pose2d(0, 0, new Rotation2d())), drivetrain));
   }
+
   private void setBindingsManipulator() {}
 
   public Command getAutonomousCommand() {

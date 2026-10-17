@@ -18,6 +18,11 @@ public final class Constants {
         public static final double GEAR_REDUCTION = 8.5; // placeholder
         public static final double POSITION_CONVERSION_FACTOR = (WHEEL_DIAMETER_METERS * Math.PI) / GEAR_REDUCTION;
         public static final double VELOCITY_CONVERSION_FACTOR = POSITION_CONVERSION_FACTOR / 60.0;
+
+        public static final double kP = 0.05; 
+        public static final double kI = 0.0; 
+        public static final double kD = 0.0;
+        public static final double kFF = 0.12;
     
     }
     public static final class OI {

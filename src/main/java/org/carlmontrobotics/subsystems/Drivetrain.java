@@ -1,18 +1,22 @@
 package org.carlmontrobotics.subsystems;
+import org.carlmontrobotics.Constants; 
 
-// kinematics
+// math
 import edu.wpi.first.math.kinematics.MecanumDriveKinematics;
 import edu.wpi.first.math.kinematics.MecanumDriveOdometry;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
+import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+
 
 // wpilib
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import org.carlmontrobotics.Constants; 
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
-import edu.wpi.first.math.geometry.Rotation2d;
+
 import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj.Timer;
 
@@ -61,6 +65,9 @@ public class Drivetrain extends SubsystemBase{
     private boolean isFieldOriented; 
     private double gyroOffset;
 
+    // field for visualization
+    private final Field2d field;
+
   public Drivetrain() {
 
     // initialize motors
@@ -80,28 +87,9 @@ public class Drivetrain extends SubsystemBase{
     leftConfig.inverted(false);
     rightConfig.inverted(true);
 
-    leftConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
-    rightConfig.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
-    leftConfig.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
-    rightConfig.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
-
+    applyEncoderConfig(leftConfig, rightConfig);
     applyConfig(leftConfig, frontLeft, backLeft);
     applyConfig(rightConfig, frontRight, backRight);
-
-    kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
-    currentChassisSpeeds = new ChassisSpeeds();
-    odometry = new MecanumDriveOdometry(
-        kinematics, 
-        Rotation2d.fromDegrees(getHeadingDegrees()), 
-        getCurrentWheelPosition()
-    );
-
-    mecanumDrive = new MecanumDrive(
-      frontLeft::set,  
-      backLeft::set,  
-      frontRight::set, 
-      backRight::set
-    );
 
     gyro = new AHRS(NavXComType.kMXP_SPI);
 
@@ -119,6 +107,24 @@ public class Drivetrain extends SubsystemBase{
       System.out.println("Calibrating the gyro...");
     }
     gyro.reset();
+
+    var initialPositions = getCurrentWheelPosition();
+
+    kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
+    currentChassisSpeeds = new ChassisSpeeds();
+    odometry = new MecanumDriveOdometry(
+        kinematics, 
+        Rotation2d.fromDegrees(getHeadingDegrees()), 
+        getCurrentWheelPosition()
+    );
+
+    mecanumDrive = new MecanumDrive(
+      frontLeft::set,  
+      backLeft::set,  
+      frontRight::set, 
+      backRight::set
+    );
+
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
     System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
 
@@ -126,6 +132,7 @@ public class Drivetrain extends SubsystemBase{
     gyroOffset = 0.0;
 
     zeroGyroHeading();
+    field = new Field2d();
   }
 
   public void drive(double xSpeed, double ySpeed, double zRotation) {
@@ -142,6 +149,14 @@ public class Drivetrain extends SubsystemBase{
           motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
       }
   } 
+
+  private void applyEncoderConfig(SparkMaxConfig... configs) {
+    for (SparkMaxConfig config : configs) {
+        config.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
+        config.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
+    }
+  }
+
 
   private MecanumDriveKinematics configureKinematics(double x, double y) {
     return new MecanumDriveKinematics(
@@ -194,6 +209,15 @@ public class Drivetrain extends SubsystemBase{
       );
   }
 
+  public void resetOdometry(Pose2d pose) {
+    odometry.resetPosition(
+        Rotation2d.fromDegrees(getHeadingDegrees()), 
+        getCurrentWheelPosition(), 
+        pose
+    );
+    field.setRobotPose(pose);
+  }
+
   public double getXSpeed() {
     return currentChassisSpeeds.vxMetersPerSecond; 
   }
@@ -214,6 +238,7 @@ public class Drivetrain extends SubsystemBase{
   public void periodic() {
     currentChassisSpeeds = kinematics.toChassisSpeeds(getCurrentWheelSpeeds());
     odometry.update(Rotation2d.fromDegrees(getHeadingDegrees()),getCurrentWheelPosition());
+    field.setRobotPose(odometry.getPoseMeters());
   }
   
   @Override
