@@ -16,6 +16,8 @@ public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
   SparkBase leftMotor;
   SparkBase rightMotor;
+  public static boolean isArcadeDrive = true;
+  
 
   public Drivetrain() {
     leftMotor = MotorControllerFactory.createSpark(DrivetrainC.LEFT_MOTOR_PORT, MotorConfig.NEO);
@@ -23,7 +25,7 @@ public class Drivetrain extends SubsystemBase {
 
   }
 
-  public void drive(double leftSpeed, double rightSpeed){
+  public void tankDrive(double leftSpeed, double rightSpeed){
     leftMotor.set(leftSpeed);
     rightMotor.set(rightSpeed);
   }

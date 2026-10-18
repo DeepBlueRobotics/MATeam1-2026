@@ -11,13 +11,13 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class Drive extends Command {
+public class TankDrive extends Command {
   /** Creates a new Drive. */
   Drivetrain drivetrain;
   DoubleSupplier leftSpeed;
   DoubleSupplier rightSpeed;
 
-  public Drive(Drivetrain drivetrain, DoubleSupplier leftSpeed, DoubleSupplier rightSpeed) {
+  public TankDrive(Drivetrain drivetrain, DoubleSupplier leftSpeed, DoubleSupplier rightSpeed) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.drivetrain = drivetrain;
     this.leftSpeed = leftSpeed;
@@ -29,7 +29,7 @@ public class Drive extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    drivetrain.drive(leftSpeed.getAsDouble(), rightSpeed.getAsDouble());
+    drivetrain.tankDrive(leftSpeed.getAsDouble(), rightSpeed.getAsDouble());
   }
 
   // Called every time the scheduler runs while the command is scheduled.
