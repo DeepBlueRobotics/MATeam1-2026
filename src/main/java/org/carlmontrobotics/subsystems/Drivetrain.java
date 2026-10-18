@@ -11,14 +11,13 @@ import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 
-
 // wpilib
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.Timer;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
-import edu.wpi.first.wpilibj.Timer;
 
 // lib199
 import org.carlmontrobotics.lib199.MotorConfig;
@@ -65,9 +64,6 @@ public class Drivetrain extends SubsystemBase{
     private boolean isFieldOriented; 
     private double gyroOffset;
 
-    // field for visualization
-    private final Field2d field;
-
   public Drivetrain() {
 
     // initialize motors
@@ -106,9 +102,10 @@ public class Drivetrain extends SubsystemBase{
       }
       System.out.println("Calibrating the gyro...");
     }
-    gyro.reset();
+    System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
+    System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
 
-    var initialPositions = getCurrentWheelPosition();
+    gyro.reset();
 
     kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
     currentChassisSpeeds = new ChassisSpeeds();
@@ -125,14 +122,11 @@ public class Drivetrain extends SubsystemBase{
       backRight::set
     );
 
-    System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
-    System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
-
     isFieldOriented = true;
     gyroOffset = 0.0;
 
     zeroGyroHeading();
-    field = new Field2d();
+    SmartDashboard.putData(this);
   }
 
   public void drive(double xSpeed, double ySpeed, double zRotation) {
@@ -157,7 +151,6 @@ public class Drivetrain extends SubsystemBase{
     }
   }
 
-
   private MecanumDriveKinematics configureKinematics(double x, double y) {
     return new MecanumDriveKinematics(
         new Translation2d(x, y),   // Front Left
@@ -165,7 +158,11 @@ public class Drivetrain extends SubsystemBase{
         new Translation2d(x, -y),  // Front Right
         new Translation2d(-x, -y)  // Back Right
     );
-}
+  }
+
+  public Pose2d getPose() {
+      return odometry.getPoseMeters();
+  }
 
   public void setIsFieldOriented(boolean isFieldOriented) {
     this.isFieldOriented = isFieldOriented;
@@ -177,6 +174,10 @@ public class Drivetrain extends SubsystemBase{
 
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle();
+  }
+
+  public void resetOdometry(Pose2d pose) {
+    //TODO
   }
 
   public boolean getIsFieldOriented() {
@@ -209,15 +210,6 @@ public class Drivetrain extends SubsystemBase{
       );
   }
 
-  public void resetOdometry(Pose2d pose) {
-    odometry.resetPosition(
-        Rotation2d.fromDegrees(getHeadingDegrees()), 
-        getCurrentWheelPosition(), 
-        pose
-    );
-    field.setRobotPose(pose);
-  }
-
   public double getXSpeed() {
     return currentChassisSpeeds.vxMetersPerSecond; 
   }
@@ -238,7 +230,6 @@ public class Drivetrain extends SubsystemBase{
   public void periodic() {
     currentChassisSpeeds = kinematics.toChassisSpeeds(getCurrentWheelSpeeds());
     odometry.update(Rotation2d.fromDegrees(getHeadingDegrees()),getCurrentWheelPosition());
-    field.setRobotPose(odometry.getPoseMeters());
   }
   
   @Override
@@ -263,12 +254,7 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Speeds/YSpeed (m/s)", this::getYSpeed, null);
     builder.addDoubleProperty("Speeds/Total Speed (m/s)", this::getSpeed, null);
     
-    // motor monitoring
-    builder.addDoubleProperty("Motors/FL Output", frontLeft::getAppliedOutput, null);
-    builder.addDoubleProperty("Motors/BL Output", backLeft::getAppliedOutput, null);
-    builder.addDoubleProperty("Motors/FR Output", frontRight::getAppliedOutput, null);
-    builder.addDoubleProperty("Motors/BR Output", backRight::getAppliedOutput, null);
-
+    // motors
     builder.addDoubleProperty("Motors/FL Current (A)", frontLeft::getOutputCurrent, null);
     builder.addDoubleProperty("Motors/BL Current (A)", backLeft::getOutputCurrent, null);
     builder.addDoubleProperty("Motors/FR Current (A)", frontRight::getOutputCurrent, null);

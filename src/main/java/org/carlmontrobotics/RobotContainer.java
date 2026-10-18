@@ -25,7 +25,7 @@ import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 //control bindings
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.POVButton;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import edu.wpi.first.wpilibj2.command.button.Trigger; 
 
 public class RobotContainer {
   private final Drivetrain drivetrain = new Drivetrain();
@@ -51,9 +51,6 @@ public class RobotContainer {
   private void setBindingsDriver() {
     new JoystickButton(driverController, OI.Driver.ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
-    new JoystickButton(driverController, OI.Driver.RESET_ODOMETRY_BUTTON)
-        .onTrue(new InstantCommand(
-            () -> drivetrain.resetOdometry(new Pose2d(0, 0, new Rotation2d())), drivetrain));
   }
 
   private void setBindingsManipulator() {}
@@ -62,32 +59,17 @@ public class RobotContainer {
     return Commands.print("No autonomous command configured");
   }
 
-  /**
-   * Flips an axis' Y coordinates upside down, but only if the select axis is a joystick axis
-   * @param hid The controller/plane joystick the axis is on
-   * @param axis The processed axis
-   * @return The processed value.
-   */
   private double getStickValue(GenericHID hid, Axis axis) {
     return hid.getRawAxis(axis.value) * (axis == Axis.kLeftY || axis == Axis.kRightY ? -1 : 1);
   }
-  /**
-   * Processes an input from the joystick into a value between -1 and 1
-   * @param value The value to be processed.
-   * @return The processed value.
-   */
+  
   private double inputProcessing(double value) {
     double processedInput;
     processedInput = Math.copySign(((1 - Math.cos(value * Math.PI)) / 2) * ((1 - Math.cos(value * Math.PI)) / 2),
         value);
     return processedInput;
   }
-  /**
-   * Combines both getStickValue and inputProcessing into a single function for processing joystick outputs
-   * @param hid The controller/plane joystick the axis is on
-   * @param axis The processed axis
-   * @return The processed value.
-   */
+  
   private double processedAxisValue(GenericHID hid, Axis axis){
     return inputProcessing(getStickValue(hid, axis));
   }
