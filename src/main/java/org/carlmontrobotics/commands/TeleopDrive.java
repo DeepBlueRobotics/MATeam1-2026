@@ -1,3 +1,5 @@
+
+
 package org.carlmontrobotics.commands;
 
 import org.carlmontrobotics.subsystems.Drivetrain;
@@ -43,7 +45,7 @@ public class TeleopDrive extends Command {
   
   @Override
   public void execute() {
-    double multiplier = slowModeSupplier.getAsBoolean() ? 0.4 : 1.0;
+    double multiplier = slowModeSupplier.getAsBoolean() ? 0.2 : 0.5;
 
     double forward = MathUtil.applyDeadband(forwardSupplier.getAsDouble(), DEAD_BAND_VALUE) * multiplier;
     double strafe = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), DEAD_BAND_VALUE) * multiplier; 
