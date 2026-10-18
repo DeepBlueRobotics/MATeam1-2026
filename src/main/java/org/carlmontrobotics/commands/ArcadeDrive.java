@@ -4,18 +4,33 @@
 
 package org.carlmontrobotics.commands;
 
+import java.util.function.DoubleSupplier;
+
+import org.carlmontrobotics.subsystems.Drivetrain;
+
 import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class ArcadeDrive extends Command {
-  /** Creates a new ArcadeDrive. */
-  public ArcadeDrive() {
+  /** Creates a new Drive. */
+  Drivetrain drivetrain;
+  DoubleSupplier forward;
+  DoubleSupplier turn;
+
+  public ArcadeDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier turn) {
     // Use addRequirements() here to declare subsystem dependencies.
+    this.drivetrain = drivetrain;
+    this.forward = forward;
+    this.turn = turn;
+    addRequirements(drivetrain);
+
   }
 
   // Called when the command is initially scheduled.
   @Override
-  public void initialize() {}
+  public void initialize() {
+    drivetrain.arcadeDrive(forward.getAsDouble(), turn.getAsDouble());
+  }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
