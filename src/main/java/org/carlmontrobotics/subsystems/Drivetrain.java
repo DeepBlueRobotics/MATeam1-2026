@@ -10,7 +10,7 @@ import com.revrobotics.spark.SparkBase;
 
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
-
+import org.carlmontrobotics.Constants.OI.DrivetrainC;
 
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
@@ -18,8 +18,8 @@ public class Drivetrain extends SubsystemBase {
   SparkBase rightMotor;
 
   public Drivetrain() {
-    leftMotor = MotorControllerFactory.createSpark(12, MotorConfig.NEO_550);
-    rightMotor = MotorControllerFactory.createSpark(13, MotorConfig.NEO_550);
+    leftMotor = MotorControllerFactory.createSpark(DrivetrainC.LEFT_MOTOR_PORT, MotorConfig.NEO);
+    rightMotor = MotorControllerFactory.createSpark(DrivetrainC.RIGHT_MOTOR_PORT, MotorConfig.NEO);
 
   }
 
@@ -27,6 +27,11 @@ public class Drivetrain extends SubsystemBase {
     leftMotor.set(leftSpeed);
     rightMotor.set(rightSpeed);
   }
+
+public void arcadeDrive(double forward, double turn){
+  leftMotor.set((forward + turn) * DrivetrainC.MOTOR_SLOWDOWN);
+  rightMotor.set((forward - turn) * DrivetrainC.MOTOR_SLOWDOWN);
+}
 
   @Override
   public void periodic() {
