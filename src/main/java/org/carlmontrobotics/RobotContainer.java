@@ -60,7 +60,7 @@ public class RobotContainer {
     //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
     //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
     // ));
-    drivetrain.setDefaultCommand(new Drive(drivetrain, 
+    drivetrain.setDefaultCommand(new TankDrive(drivetrain, 
     ()-> processedAxisValue(driverController, Axis.kLeftY), 
     ()-> processedAxisValue(driverController, Axis.kRightY)));
     

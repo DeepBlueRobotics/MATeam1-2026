@@ -4,6 +4,7 @@
 
 package org.carlmontrobotics.commands;
 
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 
 import org.carlmontrobotics.subsystems.Drivetrain;
@@ -11,17 +12,22 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
-public class ArcadeDrive extends Command {
+public class Drive extends Command {
   /** Creates a new Drive. */
   Drivetrain drivetrain;
-  DoubleSupplier forward;
-  DoubleSupplier turn;
+  DoubleSupplier leftY;
+  DoubleSupplier rightX;
+  DoubleSupplier rightY;
+  BooleanSupplier isArcadeDrive;
 
-  public ArcadeDrive(Drivetrain drivetrain, DoubleSupplier forward, DoubleSupplier turn) {
+  public Drive(Drivetrain drivetrain, DoubleSupplier leftY, DoubleSupplier rightY, DoubleSupplier rightX, BooleanSupplier isArcadeDrive) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.drivetrain = drivetrain;
-    this.forward = forward;
-    this.turn = turn;
+    this.rightY = rightY;
+    this.leftY = leftY;
+    this.rightX = rightX;
+    this.isArcadeDrive = isArcadeDrive;
+
     addRequirements(drivetrain);
 
   }
@@ -29,12 +35,19 @@ public class ArcadeDrive extends Command {
   // Called when the command is initially scheduled.
   @Override
   public void initialize() {
-    drivetrain.arcadeDrive(forward.getAsDouble(), turn.getAsDouble());
+    
   }
 
   // Called every time the scheduler runs while the command is scheduled.
   @Override
-  public void execute() {}
+  public void execute() {
+    if (isArcadeDrive.getAsBoolean()) {
+     drivetrain.arcadeDrive(leftY.getAsDouble(), rightY.getAsDouble());
+    }
+    else {
+      drivetrain.tankDrive(leftY.getAsDouble(), rightY.getAsDouble());
+    }
+  }
 
   // Called once the command ends or is interrupted.
   @Override
