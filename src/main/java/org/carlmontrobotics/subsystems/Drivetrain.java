@@ -15,7 +15,6 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj.Timer;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
 
@@ -27,13 +26,13 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.RelativeEncoder;
 
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
-import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
   
@@ -54,8 +53,8 @@ public class Drivetrain extends SubsystemBase{
     private final MecanumDriveOdometry odometry;
 
     // Configurations
-    private final SparkMaxConfig leftConfig;
-    private final SparkMaxConfig rightConfig;
+    private final SparkBaseConfig leftConfig;
+    private final SparkBaseConfig rightConfig;
 
     private MecanumDrive mecanumDrive;
     private final AHRS gyro;
@@ -121,15 +120,15 @@ public class Drivetrain extends SubsystemBase{
     }
   }  
 
-  private void applyConfig(SparkMaxConfig config, SparkBase... motors){
+  private void applyConfig(SparkBaseConfig config, SparkBase... motors){
       config.idleMode(IdleMode.kBrake);
       for (SparkBase motor : motors) {
           motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
       }
   } 
 
-  private void applyEncoderConfig(SparkMaxConfig... configs) {
-    for (SparkMaxConfig config : configs) {
+  private void applyEncoderConfig(SparkBaseConfig... configs) {
+    for (SparkBaseConfig config : configs) {
         config.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
         config.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
     }
