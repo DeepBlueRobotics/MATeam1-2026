@@ -15,6 +15,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj.Timer;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
 
@@ -33,6 +34,7 @@ import com.revrobotics.RelativeEncoder;
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
+import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
   
@@ -73,12 +75,12 @@ public class Drivetrain extends SubsystemBase{
 
     // initialize motors & encoders
     for (int i = 0; i < motors.length; i++) {
-            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], Constants.DrivetrainC.DRIVE_MOTOR_TYPE);
+            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MotorConfig.NEO);
             encoders[i] = motors[i].getEncoder();
     }
 
-    leftConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.DRIVE_MOTOR_TYPE);
-    rightConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.DRIVE_MOTOR_TYPE);
+    leftConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.MotorConfig.NEO);
+    rightConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.MotorConfig.NEO);
 
     leftConfig.inverted(false);
     rightConfig.inverted(true);
@@ -88,6 +90,23 @@ public class Drivetrain extends SubsystemBase{
     applyConfig(rightConfig, motors[FR], motors[BR]);
 
     gyro = new AHRS(NavXComType.kMXP_SPI);
+    
+    // gyro calibration 
+    double initTimestamp = Timer.getFPGATimestamp();
+    double currentTimestamp = initTimestamp;
+    while (gyro.isCalibrating() && currentTimestamp - initTimestamp < 10) {
+      currentTimestamp = Timer.getFPGATimestamp();
+      try {
+        Thread.sleep(1000); // Wait 1 second
+      } catch (InterruptedException e) {
+        e.printStackTrace();
+        break;
+      }
+      System.out.println("Calibrating the gyro...");
+    }
+    System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
+    System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
+    
     gyro.reset();
 
     kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
