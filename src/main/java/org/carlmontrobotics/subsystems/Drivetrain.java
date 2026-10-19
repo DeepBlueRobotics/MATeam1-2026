@@ -36,18 +36,17 @@ import com.studica.frc.AHRS.NavXComType;
 import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
-    
+  
+    private static final int FL = 0;
+    private static final int BL = 1;
+    private static final int FR = 2;
+    private static final int BR = 3;
+
     // Motors
-    private final SparkBase frontLeft;
-    private final SparkBase backLeft;
-    private final SparkBase frontRight;
-    private final SparkBase backRight;
+    private final SparkBase[] motors = new SparkBase[4];
 
     // Encoders
-    private final RelativeEncoder frontLeftEncoder;
-    private final RelativeEncoder backLeftEncoder;
-    private final RelativeEncoder frontRightEncoder;
-    private final RelativeEncoder backRightEncoder;
+    private final RelativeEncoder[] encoders = new RelativeEncoder[4];
 
     // kinematics and other things
     private final MecanumDriveKinematics kinematics;
@@ -66,45 +65,30 @@ public class Drivetrain extends SubsystemBase{
 
   public Drivetrain() {
 
-    // initialize motors
-    frontLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID, MotorConfig.NEO);
-    backLeft = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_LEFT_MOTOR_ID, MotorConfig.NEO);
-    frontRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID, MotorConfig.NEO);
-    backRight = MotorControllerFactory.createSpark(Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID, MotorConfig.NEO);
-    
-    // initialize encoders
-    frontLeftEncoder = ((SparkMax) frontLeft).getEncoder();
-    backLeftEncoder = ((SparkMax) backLeft).getEncoder();
-    frontRightEncoder = ((SparkMax) frontRight).getEncoder();
-    backRightEncoder = ((SparkMax) backRight).getEncoder();
+    int[] motorIDs = {
+      Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,  // FL
+      Constants.DrivetrainC.BACK_LEFT_MOTOR_ID,   // BL
+      Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID, // FR
+      Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID   // BR
+    };
 
-    leftConfig = new SparkMaxConfig();
-    rightConfig = new SparkMaxConfig();
+    // initialize motors & encoders
+    for (int i = 0; i < motors.length; i++) {
+            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], Constants.DrivetrainC.DRIVE_MOTOR_TYPE);
+            encoders[i] = motors[i].getEncoder();
+    }
+
+    leftConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.DRIVE_MOTOR_TYPE);
+    rightConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.DRIVE_MOTOR_TYPE);
+
     leftConfig.inverted(false);
     rightConfig.inverted(true);
 
     applyEncoderConfig(leftConfig, rightConfig);
-    applyConfig(leftConfig, frontLeft, backLeft);
-    applyConfig(rightConfig, frontRight, backRight);
+    applyConfig(leftConfig, motors[FL], motors[BL]);
+    applyConfig(rightConfig, motors[FR], motors[BR]);
 
     gyro = new AHRS(NavXComType.kMXP_SPI);
-
-    // gyro callibration 
-    double initTimestamp = Timer.getFPGATimestamp();
-    double currentTimestamp = initTimestamp;
-    while (gyro.isCalibrating() && currentTimestamp - initTimestamp < 10) {
-      currentTimestamp = Timer.getFPGATimestamp();
-      try {
-        Thread.sleep(1000); // Wait 1 second
-      } catch (InterruptedException e) {
-        e.printStackTrace();
-        break;
-      }
-      System.out.println("Calibrating the gyro...");
-    }
-    System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
-    System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
-
     gyro.reset();
 
     kinematics = configureKinematics(Constants.DrivetrainC.HALF_LENGTH, Constants.DrivetrainC.HALF_WIDTH);
@@ -116,10 +100,10 @@ public class Drivetrain extends SubsystemBase{
     );
 
     mecanumDrive = new MecanumDrive(
-      frontLeft::set,  
-      backLeft::set,  
-      frontRight::set, 
-      backRight::set
+      motors[FL]::set,  
+      motors[BL]::set,  
+      motors[FR]::set, 
+      motors[BR]::set
     );
 
     isFieldOriented = true;
@@ -154,8 +138,8 @@ public class Drivetrain extends SubsystemBase{
   private MecanumDriveKinematics configureKinematics(double x, double y) {
     return new MecanumDriveKinematics(
         new Translation2d(x, y),   // Front Left
-        new Translation2d(-x, y),  // Back Left
         new Translation2d(x, -y),  // Front Right
+        new Translation2d(-x, y),  // Back Left
         new Translation2d(-x, -y)  // Back Right
     );
   }
@@ -164,12 +148,8 @@ public class Drivetrain extends SubsystemBase{
       return odometry.getPoseMeters();
   }
 
-  public void setIsFieldOriented(boolean isFieldOriented) {
-    this.isFieldOriented = isFieldOriented;
-  }
-
-  public void changeMode() {
-    isFieldOriented = !isFieldOriented;
+  public void changeFieldOriented() {
+    this.isFieldOriented = !isFieldOriented;
   }
 
   public void zeroGyroHeading() {
@@ -177,7 +157,7 @@ public class Drivetrain extends SubsystemBase{
   }
 
   public void resetOdometry(Pose2d pose) {
-    //TODO
+    odometry.resetPosition(Rotation2d.fromDegrees(getHeadingDegrees()), getCurrentWheelPosition(), pose);
   }
 
   public boolean getIsFieldOriented() {
@@ -194,20 +174,20 @@ public class Drivetrain extends SubsystemBase{
 
   private MecanumDriveWheelSpeeds getCurrentWheelSpeeds() {
     return new MecanumDriveWheelSpeeds(
-      frontLeftEncoder.getVelocity(),
-      backLeftEncoder.getVelocity(),
-      frontRightEncoder.getVelocity(),
-      backRightEncoder.getVelocity()
-      );
-    }
+      encoders[FL].getVelocity(),
+      encoders[FR].getVelocity(),
+      encoders[BL].getVelocity(),
+      encoders[BR].getVelocity()
+    );
+  }
 
-  private MecanumDriveWheelPositions getCurrentWheelPosition(){
+  private MecanumDriveWheelPositions getCurrentWheelPosition() {
     return new MecanumDriveWheelPositions(
-      frontLeftEncoder.getPosition(),
-      backLeftEncoder.getPosition(),
-      frontRightEncoder.getPosition(),
-      backRightEncoder.getPosition()
-      );
+      encoders[FL].getPosition(),
+      encoders[FR].getPosition(),
+      encoders[BL].getPosition(),
+      encoders[BR].getPosition()
+    );
   }
 
   public double getXSpeed() {
@@ -235,7 +215,7 @@ public class Drivetrain extends SubsystemBase{
   @Override
   public void initSendable(SendableBuilder builder) {
     super.initSendable(builder);
-    builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, (value) -> this.setIsFieldOriented(value));
+    builder.addBooleanProperty("Field Oriented", this::getIsFieldOriented, (value) -> this.isFieldOriented = value);
     
     // gyro
     builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
@@ -255,9 +235,9 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Speeds/Total Speed (m/s)", this::getSpeed, null);
     
     // motors
-    builder.addDoubleProperty("Motors/FL Current (A)", frontLeft::getOutputCurrent, null);
-    builder.addDoubleProperty("Motors/BL Current (A)", backLeft::getOutputCurrent, null);
-    builder.addDoubleProperty("Motors/FR Current (A)", frontRight::getOutputCurrent, null);
-    builder.addDoubleProperty("Motors/BR Current (A)", backRight::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/FL Current (A)", motors[FL]::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/BL Current (A)", motors[BL]::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/FR Current (A)", motors[FR]::getOutputCurrent, null);
+    builder.addDoubleProperty("Motors/BR Current (A)", motors[BR]::getOutputCurrent, null);
   }
 }
