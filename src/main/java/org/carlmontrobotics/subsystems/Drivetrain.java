@@ -79,8 +79,8 @@ public class Drivetrain extends SubsystemBase{
             encoders[i] = motors[i].getEncoder();
     }
 
-    leftConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.MotorConfig.NEO);
-    rightConfig = MotorControllerFactory.sparkConfig(Constants.DrivetrainC.MotorConfig.NEO);
+    leftConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
+    rightConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
 
     leftConfig.inverted(false);
     rightConfig.inverted(true);
