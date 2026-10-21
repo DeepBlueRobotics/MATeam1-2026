@@ -1,10 +1,12 @@
 package org.carlmontrobotics.subsystems;
-import org.carlmontrobotics.Constants; 
+import org.carlmontrobotics.Constants;
+import org.carlmontrobotics.Constants.DrivetrainC;
 
 // math
 import edu.wpi.first.math.kinematics.MecanumDriveKinematics;
 import edu.wpi.first.math.kinematics.MecanumDriveOdometry;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
@@ -17,6 +19,7 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.Timer;
 
+
 import edu.wpi.first.util.sendable.SendableBuilder;
 
 // lib199
@@ -25,8 +28,6 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 // rev
 import com.revrobotics.spark.SparkBase;
-import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.RelativeEncoder;
@@ -34,7 +35,6 @@ import com.revrobotics.RelativeEncoder;
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
-import edu.wpi.first.wpilibj.SPI;
 
 public class Drivetrain extends SubsystemBase{
   
@@ -48,6 +48,9 @@ public class Drivetrain extends SubsystemBase{
 
     // Encoders
     private final RelativeEncoder[] encoders = new RelativeEncoder[4];
+
+    // PID
+    PIDController pid = new PIDController(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
 
     // kinematics and other things
     private final MecanumDriveKinematics kinematics;

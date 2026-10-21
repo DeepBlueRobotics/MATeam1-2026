@@ -1,7 +1,6 @@
 package org.carlmontrobotics;
 
 // lib199
-import org.carlmontrobotics.lib199.MotorConfig;
 import edu.wpi.first.wpilibj.XboxController.Button;
 
 
@@ -11,9 +10,9 @@ public final class Constants {
         public static final double DEAD_BAND_VALUE = 0.05;
 
         public static final int FRONT_LEFT_MOTOR_ID = 1;
-        public static final int FRONT_RIGHT_MOTOR_ID = 2;
-        public static final int BACK_LEFT_MOTOR_ID = 3;
-        public static final int BACK_RIGHT_MOTOR_ID = 4;
+        public static final int FRONT_RIGHT_MOTOR_ID = 13;
+        public static final int BACK_LEFT_MOTOR_ID = 2;
+        public static final int BACK_RIGHT_MOTOR_ID = 3;
 
         public static final double HALF_LENGTH = 0.3; // TODO
         public static final double HALF_WIDTH = 0.3; 

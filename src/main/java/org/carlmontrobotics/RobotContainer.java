@@ -4,7 +4,7 @@ package org.carlmontrobotics;
 import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.commands.*;
 import org.carlmontrobotics.Constants.OI;
-import org.carlmontrobotics.Constants.DrivetrainC.*;
+import org.carlmontrobotics.Constants;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.XboxController.Button;
 //math
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.MathUtil;
 
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
@@ -65,8 +66,9 @@ public class RobotContainer {
   
   private double inputProcessing(double value) {
     double processedInput;
-    processedInput = Math.copySign(((1 - Math.cos(value * Math.PI)) / 2) * ((1 - Math.cos(value * Math.PI)) / 2),
-        value);
+    double input = MathUtil.applyDeadband(value, Constants.DrivetrainC.DEAD_BAND_VALUE); 
+    processedInput = Math.copySign(((1 - Math.cos(input * Math.PI)) / 2) * ((1 - Math.cos(input * Math.PI)) / 2),
+        input);
     return processedInput;
   }
   

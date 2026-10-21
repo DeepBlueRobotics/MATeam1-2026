@@ -45,11 +45,11 @@ public class TeleopDrive extends Command {
   
   @Override
   public void execute() {
-    double multiplier = slowModeSupplier.getAsBoolean() ? 0.2 : 0.5;
+    double multiplier = slowModeSupplier.getAsBoolean() ? 0.4 : 1;
 
-    double forward = MathUtil.applyDeadband(forwardSupplier.getAsDouble(), DEAD_BAND_VALUE) * multiplier;
-    double strafe = MathUtil.applyDeadband(strafeSupplier.getAsDouble(), DEAD_BAND_VALUE) * multiplier; 
-    double rotate = MathUtil.applyDeadband(rotateSupplier.getAsDouble(), DEAD_BAND_VALUE) * multiplier;
+    double forward = forwardSupplier.getAsDouble() * multiplier;
+    double strafe = strafeSupplier.getAsDouble() * multiplier; 
+    double rotate = rotateSupplier.getAsDouble() * multiplier;
 
     drivetrain.drive(forward, strafe, rotate);
   }
