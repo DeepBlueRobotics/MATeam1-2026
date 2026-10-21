@@ -10,9 +10,6 @@ import edu.wpi.first.math.MathUtil;
 // wpilib
 import edu.wpi.first.wpilibj2.command.Command;
 
-// constants
-import static org.carlmontrobotics.Constants.DrivetrainC.DEAD_BAND_VALUE;
-
 public class TeleopDrive extends Command {
 
   private final Drivetrain drivetrain;

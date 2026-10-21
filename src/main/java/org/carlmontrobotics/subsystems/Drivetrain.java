@@ -19,12 +19,12 @@ import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.Timer;
 
-
 import edu.wpi.first.util.sendable.SendableBuilder;
 
 // lib199
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
+import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 
 // rev
 import com.revrobotics.spark.SparkBase;
@@ -50,7 +50,7 @@ public class Drivetrain extends SubsystemBase{
     private final RelativeEncoder[] encoders = new RelativeEncoder[4];
 
     // PID
-    PIDController pid = new PIDController(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
+    private final PIDController[] velocityPID = new PIDController[4];
 
     // kinematics and other things
     private final MecanumDriveKinematics kinematics;
@@ -65,27 +65,33 @@ public class Drivetrain extends SubsystemBase{
     private final AHRS gyro;
 
     private boolean isFieldOriented; 
+    private boolean isPID; 
     private double gyroOffset;
+
+    private double timeStampLatestGyroError;
+    private double timeStampLatestGyroWarning;
+    private Elastic.Notification notification;
 
   public Drivetrain() {
 
     int[] motorIDs = {
-      Constants.DrivetrainC.FRONT_LEFT_MOTOR_ID,  // FL
-      Constants.DrivetrainC.BACK_LEFT_MOTOR_ID,   // BL
-      Constants.DrivetrainC.FRONT_RIGHT_MOTOR_ID, // FR
-      Constants.DrivetrainC.BACK_RIGHT_MOTOR_ID   // BR
+      DrivetrainC.FRONT_LEFT_MOTOR_ID,  // FL
+      DrivetrainC.BACK_LEFT_MOTOR_ID,   // BL
+      DrivetrainC.FRONT_RIGHT_MOTOR_ID, // FR
+      DrivetrainC.BACK_RIGHT_MOTOR_ID   // BR
     };
 
-    // initialize motors & encoders
+    // initialize motors, encoders, PID
     for (int i = 0; i < motors.length; i++) {
             motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MotorConfig.NEO);
             encoders[i] = motors[i].getEncoder();
+            velocityPID[i] = new PIDController(DrivetrainC.kP, DrivetrainC.kI, DrivetrainC.kD);
     }
 
     leftConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
     rightConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
 
-    leftConfig.inverted(false);
+    leftConfig.inverted(false); // TODO: check inversions
     rightConfig.inverted(true);
 
     applyEncoderConfig(leftConfig, rightConfig);
@@ -128,17 +134,30 @@ public class Drivetrain extends SubsystemBase{
     );
 
     isFieldOriented = true;
+    isPID = false;
     gyroOffset = 0.0;
+    notification = new Elastic.Notification(); 
 
     zeroGyroHeading();
     SmartDashboard.putData(this);
   }
 
   public void drive(double xSpeed, double ySpeed, double zRotation) {
-    if (isFieldOriented) {
-      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.fromDegrees(getHeadingDegrees()));
-    } else {
-      mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
+    if (isPID){
+      // ChassisSpeeds targetChassisSpeeds; // TODO
+      if (isFieldOriented) {
+        // targetChassisSpeeds = 
+      } 
+      else {
+        // targetChassisSpeeds = new ChassisSpeeds(xSpeed, ySpeed, zRotation);
+      }
+    }
+    else {
+      if (isFieldOriented) {
+        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.fromDegrees(getHeadingDegrees()));
+      } else {
+        mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
+      }
     }
   }  
 
@@ -151,8 +170,8 @@ public class Drivetrain extends SubsystemBase{
 
   private void applyEncoderConfig(SparkBaseConfig... configs) {
     for (SparkBaseConfig config : configs) {
-        config.encoder.velocityConversionFactor(Constants.DrivetrainC.VELOCITY_CONVERSION_FACTOR);
-        config.encoder.positionConversionFactor(Constants.DrivetrainC.POSITION_CONVERSION_FACTOR);
+        config.encoder.velocityConversionFactor(DrivetrainC.VELOCITY_CONVERSION_FACTOR);
+        config.encoder.positionConversionFactor(DrivetrainC.POSITION_CONVERSION_FACTOR);
     }
   }
 
@@ -174,7 +193,7 @@ public class Drivetrain extends SubsystemBase{
   }
 
   public void zeroGyroHeading() {
-    gyroOffset = gyro.getAngle();
+    gyroOffset = gyro.getAngle(); 
   }
 
   public void resetOdometry(Pose2d pose) {
@@ -190,7 +209,7 @@ public class Drivetrain extends SubsystemBase{
       if (isFieldOriented) {
           gyroAngle -= gyroOffset;
       }
-      return Math.IEEEremainder(gyroAngle, 360);
+      return Math.IEEEremainder(-gyroAngle, 360);
   }
 
   private MecanumDriveWheelSpeeds getCurrentWheelSpeeds() {
@@ -231,6 +250,26 @@ public class Drivetrain extends SubsystemBase{
   public void periodic() {
     currentChassisSpeeds = kinematics.toChassisSpeeds(getCurrentWheelSpeeds());
     odometry.update(Rotation2d.fromDegrees(getHeadingDegrees()),getCurrentWheelPosition());
+    if (!gyro.isConnected()) {
+      if (isFieldOriented) {
+        if (Timer.getFPGATimestamp() - timeStampLatestGyroError > 5) {
+          Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
+            .withDisplaySeconds(5)
+            .withTitle("GYRO")
+            .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
+            timeStampLatestGyroError = Timer.getFPGATimestamp();
+        }
+      }
+    else {
+      if (Timer.getFPGATimestamp() - timeStampLatestGyroWarning > 60) {
+        Elastic.sendNotification(notification.withDisplaySeconds(5)
+            .withTitle("GYRO")
+            .withDescription("The NavX Gyro is currently disconnected")
+            .withLevel(Elastic.NotificationLevel.WARNING));
+        timeStampLatestGyroWarning = Timer.getFPGATimestamp();
+      }
+    }
+    }
   }
   
   @Override

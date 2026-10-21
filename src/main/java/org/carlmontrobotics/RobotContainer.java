@@ -67,8 +67,8 @@ public class RobotContainer {
   private double inputProcessing(double value) {
     double processedInput;
     double input = MathUtil.applyDeadband(value, Constants.DrivetrainC.DEAD_BAND_VALUE); 
-    processedInput = Math.copySign(((1 - Math.cos(input * Math.PI)) / 2) * ((1 - Math.cos(input * Math.PI)) / 2),
-        input);
+    processedInput = Math.copySign(
+      ((1 - Math.cos(input * Math.PI)) / 2) * ((1 - Math.cos(input * Math.PI)) / 2), input);
     return processedInput;
   }
   
