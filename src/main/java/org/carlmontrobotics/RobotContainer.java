@@ -4,6 +4,7 @@ package org.carlmontrobotics;
 import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.commands.*;
 import org.carlmontrobotics.Constants.OI;
+import static org.carlmontrobotics.Constants.OI.Driver.*;
 import static org.carlmontrobotics.Constants.OI.Manipulator.*;
 
 //controllers
@@ -46,7 +47,7 @@ public class RobotContainer {
       () -> processedAxisValue(driverController, Axis.kLeftY),   // foward
       () -> processedAxisValue(driverController, Axis.kLeftX),   // strafe
       () -> processedAxisValue(driverController, Axis.kRightX),   // rotate
-      () -> driverController.getRawButton(OI.Driver.SLOW_MODE_BUTTON) // slow mode
+      () -> driverController.getRawButton(SLOW_MODE_BUTTON) // slow mode
     ));
   }
 

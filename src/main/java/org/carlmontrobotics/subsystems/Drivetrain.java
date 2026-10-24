@@ -21,7 +21,6 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.util.sendable.SendableBuilder;
 
 // lib199
-import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 
@@ -38,10 +37,17 @@ import com.studica.frc.AHRS.NavXComType;
 
 public class Drivetrain extends SubsystemBase{
 
-    private static final int FL = 0;
-    private static final int BL = 1;
-    private static final int FR = 2;
-    private static final int BR = 3;
+      private static final int FL = 0;
+      private static final int BL = 1;
+      private static final int FR = 2;
+      private static final int BR = 3;
+
+      int[] motorIDs = {
+        FRONT_LEFT_MOTOR_ID,  // FL
+        BACK_LEFT_MOTOR_ID,   // BL
+        FRONT_RIGHT_MOTOR_ID, // FR
+        BACK_RIGHT_MOTOR_ID   // BR
+        };
 
     // hardware
     private final SparkBase[] motors = new SparkBase[4];
@@ -69,7 +75,7 @@ public class Drivetrain extends SubsystemBase{
 
   public Drivetrain() {
 
-    // gyro calibration 
+    // #region gyro calibration 
     gyro = new AHRS(NavXComType.kMXP_SPI);
     double initTimestamp = Timer.getFPGATimestamp();
     double currentTimestamp = initTimestamp;
@@ -87,32 +93,25 @@ public class Drivetrain extends SubsystemBase{
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
     System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
     gyro.reset();
-  
-  
-    int[] motorIDs = {
-      FRONT_LEFT_MOTOR_ID,  // FL
-      BACK_LEFT_MOTOR_ID,   // BL
-      FRONT_RIGHT_MOTOR_ID, // FR
-      BACK_RIGHT_MOTOR_ID   // BR
-    };
+    zeroGyroHeading();
 
     // initialize motors, encoders, PID
     for (int i = 0; i < motors.length; i++) {
-            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MotorConfig.NEO);
+            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MOTOR_CONFIG);
             encoders[i] = motors[i].getEncoder();
             pidControllers[i] = motors[i].getClosedLoopController(); 
     }
 
     // config
-    leftConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO)
+    leftConfig = MotorControllerFactory.sparkConfig(MOTOR_CONFIG)
           .inverted(false)
           .idleMode(IdleMode.kBrake);
-      leftConfig.closedLoop.pid(kP, kI, kD);
+    leftConfig.closedLoop.pid(kP, kI, kD);
 
-      rightConfig = MotorControllerFactory.sparkConfig(MotorConfig.NEO)
+    rightConfig = MotorControllerFactory.sparkConfig(MOTOR_CONFIG)
           .inverted(true)
           .idleMode(IdleMode.kBrake);
-      rightConfig.closedLoop.apply(leftConfig.closedLoop);
+    rightConfig.closedLoop.apply(leftConfig.closedLoop);
 
     applyEncoderConfig(leftConfig, rightConfig);
     applyMotorConfig(leftConfig, motors[FL], motors[BL]);
@@ -135,10 +134,10 @@ public class Drivetrain extends SubsystemBase{
       motors[BR]::set
     );
 
-    zeroGyroHeading();
     SmartDashboard.putData(this);
   }
-
+ 
+  //#region drive method
   public void drive(double xSpeed, double ySpeed, double zRotation) {
     double xMetersPerSecond = xSpeed * MAX_SPEED_MPS;
     double yMetersPerSecond = ySpeed * MAX_SPEED_MPS;
@@ -148,8 +147,7 @@ public class Drivetrain extends SubsystemBase{
       if (isFieldOriented) {
         targetChassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
           xMetersPerSecond, yMetersPerSecond, zRadiansPerSecond, Rotation2d.fromDegrees(getHeadingDegrees()));
-      } 
-      else {
+      } else {
         targetChassisSpeeds = new ChassisSpeeds(xMetersPerSecond, yMetersPerSecond, zRadiansPerSecond);
       }
 
@@ -223,8 +221,8 @@ public class Drivetrain extends SubsystemBase{
   private MecanumDriveWheelPositions getCurrentWheelPosition() {
     return new MecanumDriveWheelPositions(
       encoders[FL].getPosition(),
-      encoders[BL].getPosition(),
       encoders[FR].getPosition(),
+      encoders[BL].getPosition(),
       encoders[BR].getPosition()
     );
   }
@@ -232,8 +230,8 @@ public class Drivetrain extends SubsystemBase{
   private MecanumDriveWheelSpeeds getCurrentWheelSpeeds() {
     return new MecanumDriveWheelSpeeds(
       encoders[FL].getVelocity(),
-      encoders[BL].getVelocity(),
       encoders[FR].getVelocity(),
+      encoders[BL].getVelocity(),
       encoders[BR].getVelocity()
     );
   }
