@@ -95,13 +95,6 @@ public class Drivetrain extends SubsystemBase{
     gyro.reset();
     zeroGyroHeading();
 
-    // initialize motors, encoders, PID
-    for (int i = 0; i < motors.length; i++) {
-            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MOTOR_CONFIG);
-            encoders[i] = motors[i].getEncoder();
-            pidControllers[i] = motors[i].getClosedLoopController(); 
-    }
-
     // config
     leftConfig = MotorControllerFactory.sparkConfig(MOTOR_CONFIG)
           .inverted(false)
@@ -114,6 +107,14 @@ public class Drivetrain extends SubsystemBase{
     rightConfig.closedLoop.apply(leftConfig.closedLoop);
 
     applyEncoderConfig(leftConfig, rightConfig);
+  
+    // initialize motors, encoders, PID
+    for (int i = 0; i < motors.length; i++) {
+            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MOTOR_CONFIG);
+            encoders[i] = motors[i].getEncoder();
+            pidControllers[i] = motors[i].getClosedLoopController(); 
+    }
+
     applyMotorConfig(leftConfig, motors[FL], motors[BL]);
     applyMotorConfig(rightConfig, motors[FR], motors[BR]);
 
