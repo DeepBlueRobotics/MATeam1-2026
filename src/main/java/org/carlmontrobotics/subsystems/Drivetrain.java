@@ -4,12 +4,15 @@
 
 package org.carlmontrobotics.subsystems;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import com.revrobotics.spark.SparkBase;
 
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
+
+import org.carlmontrobotics.Constants.OI.DrivetrainC;
 
 
 public class Drivetrain extends SubsystemBase {
@@ -23,18 +26,18 @@ public class Drivetrain extends SubsystemBase {
 
   }
 
-  public void drive(double leftSpeed, double rightSpeed){
+  public void tankDrive(double leftSpeed, double rightSpeed){
     leftMotor.set(leftSpeed);
     rightMotor.set(rightSpeed);
+  }
+
+  public void arcadeDrive(double speed, double turn) {
+    leftMotor.set(MathUtil.clamp(speed + turn,-1,01) * DrivetrainC.MOTOR_SLOWDOWN);
+    rightMotor.set(MathUtil.clamp(speed - turn,-1,01) * DrivetrainC.MOTOR_SLOWDOWN);
   }
 
   @Override
   public void periodic() {
     // This method will be called once per scheduler run
   }
-
-public void tankDrive(double asDouble, double asDouble2) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'tankDrive'");
-}
 }

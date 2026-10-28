@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.spark.SparkBase;
 
 import org.carlmontrobotics.subsystems.MyRamp;
+import org.carlmontrobotics.Constants;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
@@ -20,7 +21,7 @@ public class MyRamp extends SubsystemBase {
   }
   
   public void moveRamp(double speed){
-    rampMotor.set(speed);
+    rampMotor.set(speed * Constants.OI.DrivetrainC.MOTOR_SLOWDOWN);
   }
   @Override
   public void periodic() {

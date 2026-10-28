@@ -43,7 +43,7 @@ public class RobotContainer {
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
   //MyRamp ramp = new MyRamp();
   Drivetrain drivetrain = new Drivetrain();
-
+  MyRamp ramp = new MyRamp();
 
   public RobotContainer() {
 
@@ -70,8 +70,8 @@ public class RobotContainer {
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampForward()).onFalse(new StopRamp());
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampBackward()).onFalse(new StopRamp());
     // /** 
-    //new JoystickButton(manipulatorController, Button.kLeftBumper.value).whileTrue(new RampForward(ramp));
-    //new JoystickButton(manipulatorController, Button.kRightBumper.value).whileTrue(new RampBackward(ramp));
+    new JoystickButton(manipulatorController, Button.kLeftBumper.value).whileTrue(new RampForward(ramp));
+    new JoystickButton(manipulatorController, Button.kRightBumper.value).whileTrue(new RampBackward(ramp));
   }
     
   public Command getAutonomousCommand() {
