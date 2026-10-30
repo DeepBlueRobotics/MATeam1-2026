@@ -9,6 +9,11 @@ import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.commands.*;
 
 import static org.carlmontrobotics.Constants.OI;
+
+import java.util.function.DoubleSupplier;
+
+import org.carlmontrobotics.Constants.OI;
+
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 //controllers
@@ -27,10 +32,6 @@ import edu.wpi.first.wpilibj.XboxController.Button;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.POVButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import org.carlmontrobotics.commands.RampBackward; 
-import org.carlmontrobotics.commands.RampForward;
-import org.carlmontrobotics.commands.RampStop;
-import org.carlmontrobotics.subsystems.MyRamp;
 
 
 public class RobotContainer {
@@ -60,12 +61,17 @@ public class RobotContainer {
     //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
     //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
     // ));
-    drivetrain.setDefaultCommand(new TankDrive(drivetrain, 
-    ()-> processedAxisValue(driverController, Axis.kLeftY), 
-    ()-> processedAxisValue(driverController, Axis.kRightY)));
+    drivetrain.setDefaultCommand(new Drive(
+      processedAxisValue(driverController, Axis.kLeftY),
+      processedAxisValue(driverController, Axis.kRightX),
+      processedAxisValue(driverController, Axis.kRightY),
+      drivetrain));
+    // DoubleSupplier leftY, DoubleSupplier rightX, DoubleSupplier rightY, Drivetrain drivetrain
     
   }
-  private void setBindingsDriver() {}
+  private void setBindingsDriver() {
+    new JoystickButton(driverController, Button.kY.value).onTrue(new InstantCommand(Drivetrain::changeDriverMode, drivetrain));
+  }
   private void setBindingsManipulator() {
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampForward()).onFalse(new StopRamp());
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampBackward()).onFalse(new StopRamp());
@@ -109,7 +115,7 @@ public class RobotContainer {
    * @param axis The processed axis
    * @return The processed value.
    */
-  private double processedAxisValue(GenericHID hid, Axis axis){
-    return inputProcessing(getStickValue(hid, axis));
+  private DoubleSupplier processedAxisValue(GenericHID hid, Axis axis){
+    return () -> inputProcessing(getStickValue(hid, axis));
   }
 }

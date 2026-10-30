@@ -14,11 +14,11 @@ import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import org.carlmontrobotics.Constants.OI.DrivetrainC;
 
-
 public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
   SparkBase leftMotor;
   SparkBase rightMotor;
+  public static boolean isArcadeDrive = false;
 
   public Drivetrain() {
     leftMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
@@ -34,6 +34,14 @@ public class Drivetrain extends SubsystemBase {
   public void arcadeDrive(double speed, double turn) {
     leftMotor.set(MathUtil.clamp(speed + turn,-1,01) * DrivetrainC.MOTOR_SLOWDOWN);
     rightMotor.set(MathUtil.clamp(speed - turn,-1,01) * DrivetrainC.MOTOR_SLOWDOWN);
+  }
+
+  public static void changeDriverMode() {
+    if (isArcadeDrive == false) {
+      isArcadeDrive = true;
+    }
+    else
+      isArcadeDrive = false;
   }
 
   @Override
