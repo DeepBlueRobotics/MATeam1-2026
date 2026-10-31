@@ -1,7 +1,6 @@
 package org.carlmontrobotics;
 
 import org.carlmontrobotics.lib199.MotorConfig;
-import com.revrobotics.spark.config.SparkBaseConfig;
 
 // lib199
 import edu.wpi.first.wpilibj.XboxController.Button;
@@ -17,7 +16,7 @@ public final class Constants {
         public static final int BACK_LEFT_MOTOR_ID = 2;
         public static final int BACK_RIGHT_MOTOR_ID = 3;
 
-        public static final MotorConfig MOTOR_CONFIG = MotorConfig.NEO;
+        public static final MotorConfig DT_MOTOR_CONFIG = MotorConfig.NEO;
 
         public static final double wheelBase = 0.3; // TODO
         public static final double trackWidth = 0.3; 

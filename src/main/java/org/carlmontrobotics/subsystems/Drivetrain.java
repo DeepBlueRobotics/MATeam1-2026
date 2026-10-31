@@ -5,18 +5,18 @@ import static org.carlmontrobotics.Constants.DrivetrainC.*;
 // math
 import edu.wpi.first.math.kinematics.MecanumDriveKinematics;
 import edu.wpi.first.math.kinematics.MecanumDriveOdometry;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 
 // wpilib
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.SubsystemBase; 
+import edu.wpi.first.wpilibj.Timer; 
 import edu.wpi.first.wpilibj.drive.MecanumDrive;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj.Timer;
 
 import edu.wpi.first.util.sendable.SendableBuilder;
 
@@ -26,10 +26,12 @@ import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 
 // rev
 import com.revrobotics.spark.SparkBase;
+import com.revrobotics.PersistMode;
+import com.revrobotics.ResetMode;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
-import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkClosedLoopController;
 
 // gyro / navx dependencies
 import com.studica.frc.AHRS;
@@ -94,25 +96,26 @@ public class Drivetrain extends SubsystemBase{
     System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
     gyro.reset();
     zeroGyroHeading();
+    // #endregion
 
     // config
-    leftConfig = MotorControllerFactory.sparkConfig(MOTOR_CONFIG)
-          .inverted(false)
-          .idleMode(IdleMode.kBrake);
+    leftConfig = MotorControllerFactory.sparkConfig(DT_MOTOR_CONFIG)
+      .inverted(true)
+      .idleMode(IdleMode.kBrake);
     leftConfig.closedLoop.pid(kP, kI, kD);
 
-    rightConfig = MotorControllerFactory.sparkConfig(MOTOR_CONFIG)
-          .inverted(true)
-          .idleMode(IdleMode.kBrake);
+    rightConfig = MotorControllerFactory.sparkConfig(DT_MOTOR_CONFIG)
+      .inverted(false)
+      .idleMode(IdleMode.kBrake);
     rightConfig.closedLoop.apply(leftConfig.closedLoop);
 
     applyEncoderConfig(leftConfig, rightConfig);
   
     // initialize motors, encoders, PID
     for (int i = 0; i < motors.length; i++) {
-            motors[i] = MotorControllerFactory.createSpark(motorIDs[i], MOTOR_CONFIG);
-            encoders[i] = motors[i].getEncoder();
-            pidControllers[i] = motors[i].getClosedLoopController(); 
+      motors[i] = MotorControllerFactory.createSpark(motorIDs[i], DT_MOTOR_CONFIG);
+      encoders[i] = motors[i].getEncoder();
+      pidControllers[i] = motors[i].getClosedLoopController(); 
     }
 
     applyMotorConfig(leftConfig, motors[FL], motors[BL]);
@@ -123,9 +126,9 @@ public class Drivetrain extends SubsystemBase{
     currentChassisSpeeds = new ChassisSpeeds();
 
     odometry = new MecanumDriveOdometry(
-        kinematics, 
-        Rotation2d.fromDegrees(getHeadingDegrees()), 
-        getCurrentWheelPosition()
+      kinematics, 
+      Rotation2d.fromDegrees(getHeadingDegrees()), 
+      getCurrentWheelPosition()
     );
 
     mecanumDrive = new MecanumDrive(
@@ -166,11 +169,11 @@ public class Drivetrain extends SubsystemBase{
         }
     }
   }  
+  // #endregion
 
   private void applyMotorConfig(SparkBaseConfig config, SparkBase... motors){
-      config.idleMode(IdleMode.kBrake);
       for (SparkBase motor : motors) {
-          motor.configure(config, SparkBase.ResetMode.kResetSafeParameters, SparkBase.PersistMode.kPersistParameters);
+        motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
       }
   } 
 
@@ -252,6 +255,7 @@ public class Drivetrain extends SubsystemBase{
   public double getSpeed() {
     return Math.hypot(currentChassisSpeeds.vxMetersPerSecond, currentChassisSpeeds.vyMetersPerSecond);
   }
+  // #endregion
 
   @Override
   public void periodic() {
@@ -310,10 +314,11 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("PID/BL Velocity Error", () -> targetChassisSpeeds == null ? 0.0 : kinematics.toWheelSpeeds(targetChassisSpeeds).rearLeftMetersPerSecond - encoders[BL].getVelocity(), null);
     builder.addDoubleProperty("PID/BR Velocity Error", () -> targetChassisSpeeds == null ? 0.0 : kinematics.toWheelSpeeds(targetChassisSpeeds).rearRightMetersPerSecond - encoders[BR].getVelocity(), null);
         
-      // motors
+    // motors
     builder.addDoubleProperty("Motors/FL Current (A)", motors[FL]::getOutputCurrent, null);
     builder.addDoubleProperty("Motors/BL Current (A)", motors[BL]::getOutputCurrent, null);
     builder.addDoubleProperty("Motors/FR Current (A)", motors[FR]::getOutputCurrent, null);
     builder.addDoubleProperty("Motors/BR Current (A)", motors[BR]::getOutputCurrent, null);
   }
+  // #endregion
 }
