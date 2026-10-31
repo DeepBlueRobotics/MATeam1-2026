@@ -49,7 +49,8 @@ public class Drivetrain extends SubsystemBase{
     // hardware
     private final SparkBase[] motors = new SparkBase[4];
     private final RelativeEncoder[] encoders = new RelativeEncoder[4];
-    private final SparkClosedLoopController[] pidControllers = new SparkClosedLoopController[4];
+    private final SparkClosedLoopController[] positionPidControllers = new SparkClosedLoopController[4];
+    private final SparkClosedLoopController[] velocityPidControllers = new SparkClosedLoopController[4];
     private final AHRS gyro;
     private MecanumDrive mecanumDrive;
 
@@ -63,7 +64,7 @@ public class Drivetrain extends SubsystemBase{
     private final SparkBaseConfig leftConfig;
     private final SparkBaseConfig rightConfig;
 
-    private boolean isFieldOriented = false;
+    private boolean isFieldOriented = true;
     private boolean isPID = false;
     private double gyroOffset = 0.0;
     private double timeStampLatestGyroError = 0.0;
@@ -110,7 +111,8 @@ public class Drivetrain extends SubsystemBase{
     for (int i = 0; i < motors.length; i++) {
       motors[i] = MotorControllerFactory.createSpark(motorIDs[i], DT_MOTOR_CONFIG);
       encoders[i] = motors[i].getEncoder();
-      pidControllers[i] = motors[i].getClosedLoopController(); 
+      positionPidControllers[i] = motors[i].getClosedLoopController(); 
+      velocityPidControllers[i] = motors[i].getClosedLoopController(); 
     }
 
     applyMotorConfig(leftConfig, motors[FL], motors[BL]);
@@ -151,10 +153,10 @@ public class Drivetrain extends SubsystemBase{
       }
 
       MecanumDriveWheelSpeeds wheelSpeeds = kinematics.toWheelSpeeds(targetChassisSpeeds);
-      pidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
-      pidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
-      pidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
-      pidControllers[BR].setSetpoint(wheelSpeeds.rearRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+      velocityPidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
+      velocityPidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+      velocityPidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
+      velocityPidControllers[BR].setSetpoint(wheelSpeeds.rearRightMetersPerSecond, SparkBase.ControlType.kVelocity);
       
     } else {
         if (isFieldOriented) {
@@ -211,9 +213,7 @@ public class Drivetrain extends SubsystemBase{
 
   public double getHeadingDegrees() {
     double gyroAngle = gyro.getAngle();
-      if (isFieldOriented) {
           gyroAngle -= gyroOffset;
-      }
       return Math.IEEEremainder(-gyroAngle, 360);
   }
 
@@ -236,7 +236,7 @@ public class Drivetrain extends SubsystemBase{
   }
 
   public Pose2d getPose() {
-      return odometry.getPoseMeters();
+    return odometry.getPoseMeters();
   }
 
   public double getXSpeed() {
