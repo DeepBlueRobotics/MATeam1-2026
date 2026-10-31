@@ -4,6 +4,7 @@
 
 package org.carlmontrobotics.commands;
 
+import org.carlmontrobotics.Constants;
 import org.carlmontrobotics.subsystems.MyRamp;
 import edu.wpi.first.wpilibj2.command.Command;
 
@@ -28,7 +29,7 @@ public class RampForward extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    ramp.moveRamp(rampSpeed);
+    ramp.moveRamp(Constants.OI.RampC.RAMP_FORWARD_SPEED);
   }
 
   // Called once the command ends or is interrupted.

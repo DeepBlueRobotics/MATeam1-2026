@@ -20,10 +20,11 @@ public final class Constants {
         public static final class Manipulator {
             public static final int port = 1;
         }
-        public static final class DrivetrainC {
-            public static final int LEFT_MOTOR_PORT = 1;
-            public static final int RIGHT_MOTOR_PORT = 2;
-            public static final double MOTOR_SLOWDOWN = 0.3;
+        // These are for tests
+        public static final class RampC {
+            public static final double RAMP_FORWARD_SPEED = 0.05;
+            public static final double RAMP_BACKWARD_SPEED = -0.05;
+
         }
     }
 }

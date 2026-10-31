@@ -16,12 +16,12 @@ public class MyRamp extends SubsystemBase {
   /** Creates a new MyRamp. */
   SparkBase rampMotor;
   public MyRamp() {
-    rampMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO_550);
+    rampMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
 
   }
   
   public void moveRamp(double speed){
-    rampMotor.set(speed * Constants.OI.DrivetrainC.MOTOR_SLOWDOWN);
+    rampMotor.set(speed);
   }
   @Override
   public void periodic() {
