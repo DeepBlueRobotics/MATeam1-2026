@@ -49,8 +49,7 @@ public class Drivetrain extends SubsystemBase{
     // hardware
     private final SparkBase[] motors = new SparkBase[4];
     private final RelativeEncoder[] encoders = new RelativeEncoder[4];
-    private final SparkClosedLoopController[] positionPidControllers = new SparkClosedLoopController[4];
-    private final SparkClosedLoopController[] velocityPidControllers = new SparkClosedLoopController[4];
+    private final SparkClosedLoopController[] pidControllers = new SparkClosedLoopController[4];
     private final AHRS gyro;
     private MecanumDrive mecanumDrive;
 
@@ -111,8 +110,7 @@ public class Drivetrain extends SubsystemBase{
     for (int i = 0; i < motors.length; i++) {
       motors[i] = MotorControllerFactory.createSpark(motorIDs[i], DT_MOTOR_CONFIG);
       encoders[i] = motors[i].getEncoder();
-      positionPidControllers[i] = motors[i].getClosedLoopController(); 
-      velocityPidControllers[i] = motors[i].getClosedLoopController(); 
+      pidControllers[i] = motors[i].getClosedLoopController(); 
     }
 
     applyMotorConfig(leftConfig, motors[FL], motors[BL]);
@@ -153,10 +151,10 @@ public class Drivetrain extends SubsystemBase{
       }
 
       MecanumDriveWheelSpeeds wheelSpeeds = kinematics.toWheelSpeeds(targetChassisSpeeds);
-      velocityPidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
-      velocityPidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
-      velocityPidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
-      velocityPidControllers[BR].setSetpoint(wheelSpeeds.rearRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+      pidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
+      pidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+      pidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
+      pidControllers[BR].setSetpoint(wheelSpeeds.rearRightMetersPerSecond, SparkBase.ControlType.kVelocity);
       
     } else {
         if (isFieldOriented) {
