@@ -11,6 +11,11 @@ public final class Constants {
         public static final double MAX_SPEED_MPS = 4;
         public static final double MAX_ANGULAR_SPEED_RPS = 3;
 
+        public static final int FL = 0;
+        public static final int BL = 1;
+        public static final int FR = 2;
+        public static final int BR = 3;
+
         public static final int FRONT_LEFT_MOTOR_ID = 1;
         public static final int FRONT_RIGHT_MOTOR_ID = 13;
         public static final int BACK_LEFT_MOTOR_ID = 2;

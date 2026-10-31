@@ -39,17 +39,12 @@ import com.studica.frc.AHRS.NavXComType;
 
 public class Drivetrain extends SubsystemBase{
 
-      private static final int FL = 0;
-      private static final int BL = 1;
-      private static final int FR = 2;
-      private static final int BR = 3;
-
-      int[] motorIDs = {
-        FRONT_LEFT_MOTOR_ID,  // FL
-        BACK_LEFT_MOTOR_ID,   // BL
-        FRONT_RIGHT_MOTOR_ID, // FR
-        BACK_RIGHT_MOTOR_ID   // BR
-        };
+    int[] motorIDs = {
+      FRONT_LEFT_MOTOR_ID,  // FL
+      BACK_LEFT_MOTOR_ID,   // BL
+      FRONT_RIGHT_MOTOR_ID, // FR
+      BACK_RIGHT_MOTOR_ID   // BR
+    };
 
     // hardware
     private final SparkBase[] motors = new SparkBase[4];
