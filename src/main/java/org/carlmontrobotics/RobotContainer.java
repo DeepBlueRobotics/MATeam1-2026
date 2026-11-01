@@ -59,7 +59,16 @@ public class RobotContainer {
   private void setBindingsManipulator() {}
 
   public Command getAutonomousCommand() {
-    return Commands.print("No autonomous command configured");
+    return new SequentialCommandGroup(
+      // reset odometry
+      new InstantCommand(() -> drivetrain.resetOdometry(new Pose2d(0, 0, new Rotation2d())), drivetrain),
+      
+      // forward 1 meter
+      new DriveToPoint(drivetrain, 1.0, 0.0, new Rotation2d(0)),
+      
+      // 1 sec wait
+      Commands.waitSeconds(1.0)
+  );
   }
 
   private double getStickValue(GenericHID hid, Axis axis) {

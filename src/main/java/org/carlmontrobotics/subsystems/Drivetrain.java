@@ -11,7 +11,10 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
-
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.controller.HolonomicDriveController;
+import edu.wpi.first.math.controller.PIDController;
 // wpilib
 import edu.wpi.first.wpilibj2.command.SubsystemBase; 
 import edu.wpi.first.wpilibj.Timer; 
@@ -50,6 +53,10 @@ public class Drivetrain extends SubsystemBase{
     private final SparkBase[] motors = new SparkBase[4];
     private final RelativeEncoder[] encoders = new RelativeEncoder[4];
     private final SparkClosedLoopController[] pidControllers = new SparkClosedLoopController[4];
+    private final ProfiledPIDController thetaController;
+    private final HolonomicDriveController controller;
+    private final PIDController[] translationControllers = new PIDController[2];
+    
     private final AHRS gyro;
     private MecanumDrive mecanumDrive;
 
@@ -58,6 +65,8 @@ public class Drivetrain extends SubsystemBase{
     private final MecanumDriveOdometry odometry;
     private ChassisSpeeds currentChassisSpeeds;
     private ChassisSpeeds targetChassisSpeeds;
+    private Pose2d currentPosition;
+    private Pose2d targetPosition;
 
     // Configurations
     private final SparkBaseConfig leftConfig;
@@ -65,7 +74,7 @@ public class Drivetrain extends SubsystemBase{
 
     private boolean isFieldOriented = true;
     private boolean isPID = false;
-    private double gyroOffset = 0.0;
+    private double gyroOffset;
     private double timeStampLatestGyroError = 0.0;
     private double timeStampLatestGyroWarning = 0.0;
     private Elastic.Notification notification = new Elastic.Notification(); 
@@ -89,8 +98,10 @@ public class Drivetrain extends SubsystemBase{
     }
     System.out.println("NavX-MXP firmware version: " + gyro.getFirmwareVersion());
     System.out.println("Magnetometer is calibrated: " + gyro.isMagnetometerCalibrated());
+    System.out.println("Field oriented mode: " + isFieldOriented);
     gyro.reset();
-    zeroGyroHeading();
+    zeroGyroHeading(); 
+    
     // #endregion
 
     // config
@@ -112,12 +123,29 @@ public class Drivetrain extends SubsystemBase{
       encoders[i] = motors[i].getEncoder();
       pidControllers[i] = motors[i].getClosedLoopController(); 
     }
-
+    
+    // position controllers
+    thetaController = new ProfiledPIDController(
+      kP_ROTATION,
+      kI_ROTATION, 
+      kD_ROTATION, 
+    new TrapezoidProfile.Constraints(MAX_ANGULAR_SPEED_RPS, MAX_ANGULAR_ACCEL_RPS2)
+    );
+    thetaController.enableContinuousInput(-Math.PI, Math.PI);
+    translationControllers[X] = new PIDController(kP_TRANSLATION, kI_TRANSLATION, kD_TRANSLATION); 
+    translationControllers[Y] = new PIDController(kP_TRANSLATION, kI_TRANSLATION, kD_TRANSLATION);
+    
+    controller = new HolonomicDriveController(
+        translationControllers[X], 
+        translationControllers[Y], 
+        thetaController
+    );
+    
     applyMotorConfig(leftConfig, motors[FL], motors[BL]);
     applyMotorConfig(rightConfig, motors[FR], motors[BR]);
 
     // kinematics, odometry, etc
-    kinematics = configureKinematics(wheelBase, trackWidth);
+    kinematics = configureKinematics(WHEEL_BASE, TRACK_WIDTH);
     currentChassisSpeeds = new ChassisSpeeds();
 
     odometry = new MecanumDriveOdometry(
@@ -132,25 +160,41 @@ public class Drivetrain extends SubsystemBase{
       motors[FR]::set, 
       motors[BR]::set
     );
-
     SmartDashboard.putData(this);
   }
  
   //#region drive method
-  public void drive(double xSpeed, double ySpeed, double zRotation) {
-    double xMetersPerSecond = xSpeed * MAX_SPEED_MPS;
-    double yMetersPerSecond = ySpeed * MAX_SPEED_MPS;
-    double zRadiansPerSecond = zRotation * MAX_ANGULAR_SPEED_RPS; 
+  public void drive(double forward, double strafe, double rotate) {
+    double xMetersPerSecond = forward * MAX_SPEED_MPS;
+    double yMetersPerSecond = strafe * MAX_SPEED_MPS;
+    double zRadiansPerSecond = rotate * MAX_ANGULAR_SPEED_RPS; 
+
+    double accelX = (xMetersPerSecond - currentChassisSpeeds.vxMetersPerSecond) / robotPeriod;
+    double accelY = (yMetersPerSecond - currentChassisSpeeds.vyMetersPerSecond) / robotPeriod;
+    double accelXY = Math.hypot(accelX, accelY);
+
+    if (forward == 0 && strafe == 0) {
+        xMetersPerSecond = 0.0;
+        yMetersPerSecond = 0.0;
+    } else if (accelXY > MAX_ACCELERATION_MPS2) {
+        double accelAngle = Math.atan2(accelY, accelX);
+        double limitedAccelX = MAX_ACCELERATION_MPS2 * Math.cos(accelAngle);
+        double limitedAccelY = MAX_ACCELERATION_MPS2 * Math.sin(accelAngle);
+        xMetersPerSecond = currentChassisSpeeds.vxMetersPerSecond + (limitedAccelX * robotPeriod);
+        yMetersPerSecond = currentChassisSpeeds.vyMetersPerSecond + (limitedAccelY * robotPeriod);
+    }
 
     if (isPID){
       if (isFieldOriented) {
         targetChassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
-          xMetersPerSecond, yMetersPerSecond, zRadiansPerSecond, Rotation2d.fromDegrees(getHeadingDegrees()));
+          xMetersPerSecond, yMetersPerSecond, zRadiansPerSecond, Rotation2d.fromDegrees(getHeadingDegrees())
+        );
       } else {
         targetChassisSpeeds = new ChassisSpeeds(xMetersPerSecond, yMetersPerSecond, zRadiansPerSecond);
       }
 
       MecanumDriveWheelSpeeds wheelSpeeds = kinematics.toWheelSpeeds(targetChassisSpeeds);
+      wheelSpeeds.desaturate(MAX_SPEED_MPS);
       pidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
       pidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
       pidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
@@ -158,14 +202,45 @@ public class Drivetrain extends SubsystemBase{
       
     } else {
         if (isFieldOriented) {
-          mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, Rotation2d.fromDegrees(getHeadingDegrees()));
+          mecanumDrive.driveCartesian(
+            forward, 
+            strafe, 
+            rotate, 
+            Rotation2d.fromDegrees(getHeadingDegrees())
+        );
         } else {
-          mecanumDrive.driveCartesian(xSpeed, ySpeed, zRotation, new Rotation2d());
+          mecanumDrive.driveCartesian(forward, strafe, rotate, new Rotation2d());
         }
     }
   }  
   // #endregion
-
+  public void driveToPoint(double targetX, double targetY, Rotation2d targetR){
+    currentPosition = getPose();
+    targetPosition = new Pose2d(targetX, targetY, targetR);
+    
+    ChassisSpeeds fieldRelativeSpeeds = controller.calculate(
+        currentPosition, 
+        targetPosition, 
+        0.0,  //target velocity
+        targetR 
+    );
+    
+    targetChassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
+        fieldRelativeSpeeds.vxMetersPerSecond,
+        fieldRelativeSpeeds.vyMetersPerSecond,
+        fieldRelativeSpeeds.omegaRadiansPerSecond,
+        currentPosition.getRotation() // Use current robot heading to un-rotate the vector
+    );
+    
+    MecanumDriveWheelSpeeds wheelSpeeds = kinematics.toWheelSpeeds(targetChassisSpeeds);
+    wheelSpeeds.desaturate(MAX_SPEED_MPS);
+    
+    pidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
+    pidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+    pidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
+    pidControllers[BR].setSetpoint(wheelSpeeds.rearRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+  }
+   
   private void applyMotorConfig(SparkBaseConfig config, SparkBase... motors){
       for (SparkBase motor : motors) {
         motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
@@ -194,6 +269,7 @@ public class Drivetrain extends SubsystemBase{
 
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle(); 
+    System.out.println("Reset gyro heading");
   }
 
   public void resetOdometry(Pose2d pose) {
@@ -211,8 +287,8 @@ public class Drivetrain extends SubsystemBase{
 
   public double getHeadingDegrees() {
     double gyroAngle = gyro.getAngle();
-          gyroAngle -= gyroOffset;
-      return Math.IEEEremainder(-gyroAngle, 360);
+      gyroAngle -= gyroOffset;
+    return Math.IEEEremainder(-gyroAngle, 360);
   }
 
   private MecanumDriveWheelPositions getCurrentWheelPosition() {
@@ -248,6 +324,15 @@ public class Drivetrain extends SubsystemBase{
   public double getSpeed() {
     return Math.hypot(currentChassisSpeeds.vxMetersPerSecond, currentChassisSpeeds.vyMetersPerSecond);
   }
+
+  public double getAcceleration(){
+    return Math.hypot(gyro.getWorldLinearAccelX(), gyro.getWorldLinearAccelY());
+  }
+
+  public double getGyroRate() {
+    return gyro.getRate();
+  }
+
   // #endregion
 
   @Override
@@ -257,6 +342,7 @@ public class Drivetrain extends SubsystemBase{
     //gyro
     if (!gyro.isConnected()) {
       if (isFieldOriented) {
+        isFieldOriented = false; 
         if (Timer.getFPGATimestamp() - timeStampLatestGyroError > 5) {
           Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
             .withDisplaySeconds(5)
@@ -264,19 +350,18 @@ public class Drivetrain extends SubsystemBase{
             .withDescription("The NavX Gyro is currently disconnected while driving in field oriented"));
             timeStampLatestGyroError = Timer.getFPGATimestamp();
         }
-      }
-    else {
-      if (Timer.getFPGATimestamp() - timeStampLatestGyroWarning > 60) {
-        Elastic.sendNotification(notification.withDisplaySeconds(5)
+      } else {
+        if (Timer.getFPGATimestamp() - timeStampLatestGyroWarning > 60) {
+          Elastic.sendNotification(notification.withDisplaySeconds(5)
             .withTitle("GYRO")
             .withDescription("The NavX Gyro is currently disconnected")
             .withLevel(Elastic.NotificationLevel.WARNING));
-        timeStampLatestGyroWarning = Timer.getFPGATimestamp();
+          timeStampLatestGyroWarning = Timer.getFPGATimestamp();
       }
     }
-    }
   }
-  
+}
+
   // #region sendables
   @Override
   public void initSendable(SendableBuilder builder) {
@@ -299,6 +384,9 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Speeds/XSpeed (m/s)", this::getXSpeed, null);
     builder.addDoubleProperty("Speeds/YSpeed (m/s)", this::getYSpeed, null);
     builder.addDoubleProperty("Speeds/Total Speed (m/s)", this::getSpeed, null);
+
+    // acceleration
+    builder.addDoubleProperty("Acceleration (m/s^2)", this::getAcceleration, null);
 
     // PID
     builder.addBooleanProperty("PID/Is PID Active", () -> this.isPID, (value) -> this.isPID = value);
