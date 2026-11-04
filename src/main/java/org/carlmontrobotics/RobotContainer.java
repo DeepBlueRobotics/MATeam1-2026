@@ -61,13 +61,13 @@ public class RobotContainer {
   public Command getAutonomousCommand() {
     return new SequentialCommandGroup(
       // reset odometry
-      new InstantCommand(() -> drivetrain.resetOdometry(new Pose2d(0, 0, new Rotation2d())), drivetrain),
+      //new InstantCommand(() -> drivetrain.resetOdometry(new Pose2d(0, 0, new Rotation2d())), drivetrain),
       
       // forward 1 meter
-      new DriveToPoint(drivetrain, 1.0, 0.0, new Rotation2d(0)),
+      //new DriveToPoint(drivetrain, 1.0, 0.0, new Rotation2d(0)),
       
       // 1 sec wait
-      Commands.waitSeconds(1.0)
+      //Commands.waitSeconds(1.0)
   );
   }
 
