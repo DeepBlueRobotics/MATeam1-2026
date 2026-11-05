@@ -8,7 +8,7 @@ import edu.wpi.first.wpilibj.XboxController.Button;
 
 public final class Constants {
     public static final class DrivetrainC {
-        public static final double robotPeriod = 0.02;
+        public static final double robotPeriod = 0.02; //20ms
         
         public static final double WHEEL_BASE = 0.3; // TODO
         public static final double TRACK_WIDTH = 0.3; 
@@ -37,16 +37,14 @@ public final class Constants {
         public static final int X = 0;
         public static final int Y = 1;
 
-        public static final int FRONT_LEFT_MOTOR_ID = 1;
-        public static final int FRONT_RIGHT_MOTOR_ID = 13;
-        public static final int BACK_LEFT_MOTOR_ID = 2;
-        public static final int BACK_RIGHT_MOTOR_ID = 3;
+        // FL, BL, FR, BR
+        public static final int[] motorIDs = {1, 13, 2, 3};
+        
+        public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
-        public static final MotorConfig DT_MOTOR_CONFIG = MotorConfig.NEO;
-
-        public static final double kP = 0.1; //TODO: tune pid
-        public static final double kI = 0.0;
-        public static final double kD = 0.0;
+        public static double kP = 0.1; //TODO: tune pid
+        public static double kI = 0.0;
+        public static double kD = 0.0;
         public static final double kP_ROTATION = 0.1;
         public static final double kI_ROTATION = 0.0;
         public static final double kD_ROTATION = 0.0;
