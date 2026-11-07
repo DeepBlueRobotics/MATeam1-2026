@@ -2,6 +2,7 @@ package org.carlmontrobotics;
 
 //199 files 
 import org.carlmontrobotics.subsystems.*;
+import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.*;
 import org.carlmontrobotics.Constants.OI;
 import static org.carlmontrobotics.Constants.OI.Driver.*;
@@ -52,7 +53,7 @@ public class RobotContainer {
   }
 
   private void setBindingsDriver() {
-    new JoystickButton(driverController, OI.Driver.ZERO_GYRO_BUTTON)
+    new JoystickButton(driverController, ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
   }
 
