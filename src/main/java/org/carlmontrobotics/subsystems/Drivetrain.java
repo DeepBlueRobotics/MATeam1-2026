@@ -11,9 +11,6 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelPositions;
 import edu.wpi.first.math.kinematics.MecanumDriveWheelSpeeds;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.controller.HolonomicDriveController;
 import edu.wpi.first.math.controller.PIDController;
 // wpilib
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -29,7 +26,9 @@ import org.carlmontrobotics.lib199.vendorLibs.Elastic;
 
 // rev
 import com.revrobotics.spark.SparkBase;
+import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.config.SparkBaseConfig;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkClosedLoopController;
 
@@ -43,9 +42,8 @@ public class Drivetrain extends SubsystemBase{
     private SparkBase[] motors;
     private RelativeEncoder[] encoders;
     private SparkClosedLoopController[] pidControllers;
-    private ProfiledPIDController thetaController;
-    private HolonomicDriveController controller;
-    private PIDController[] translationControllers;
+    private PIDController thetaController;
+    private PIDController[] positionControllers;
     
     private final AHRS gyro;
     private MecanumDrive mecanumDrive;
@@ -54,7 +52,6 @@ public class Drivetrain extends SubsystemBase{
     private final MecanumDriveKinematics kinematics;
     private final MecanumDriveOdometry odometry;
     private ChassisSpeeds currentChassisSpeeds;
-    private ChassisSpeeds targetChassisSpeeds;
     private Pose2d currentPosition;
     private Pose2d targetPosition;
 
@@ -114,23 +111,12 @@ public class Drivetrain extends SubsystemBase{
     }
     
     // position controllers
-    thetaController = new ProfiledPIDController(
-      kP_ROTATION,
-      kI_ROTATION, 
-      kD_ROTATION, 
-    new TrapezoidProfile.Constraints(MAX_ANGULAR_SPEED_RPS, MAX_ANGULAR_ACCEL_RPS2)
-    );
-    thetaController.enableContinuousInput(-Math.PI, Math.PI);
-    translationControllers = new PIDController[2]; 
-    translationControllers[X] = new PIDController(kP_TRANSLATION, kI_TRANSLATION, kD_TRANSLATION); 
-    translationControllers[Y] = new PIDController(kP_TRANSLATION, kI_TRANSLATION, kD_TRANSLATION);
+    thetaController = new PIDController(rotationkP,rotationkI, rotationkD);
+    thetaController.enableContinuousInput(-180, 180); //keep in degrees radians are bad
+    positionControllers = new PIDController[2]; 
+    positionControllers[X] = new PIDController(positionkP, positionkI, positionkD); 
+    positionControllers[Y] = new PIDController(positionkP, positionkI, positionkD);
     
-    controller = new HolonomicDriveController(
-        translationControllers[X], 
-        translationControllers[Y], 
-        thetaController
-    );
-
     // kinematics, odometry, etc
     kinematics = configureKinematics(WHEEL_BASE, TRACK_WIDTH);
     currentChassisSpeeds = new ChassisSpeeds();
@@ -150,67 +136,51 @@ public class Drivetrain extends SubsystemBase{
     SmartDashboard.putData(this);
   }
  
-  //#region drive method
+  //#region drive methods
   public void drive(double forward, double strafe, double rotate) {
     double xMetersPerSecond = forward * MAX_SPEED_MPS;
     double yMetersPerSecond = strafe * MAX_SPEED_MPS;
-    double zRadiansPerSecond = rotate * MAX_ANGULAR_SPEED_RPS; 
-
+    //double zRadiansPerSecond = rotate * MAX_ANGULAR_SPEED_RPS; 
+    // physics: a = change in v/t!
     double accelX = (xMetersPerSecond - currentChassisSpeeds.vxMetersPerSecond) / robotPeriod;
     double accelY = (yMetersPerSecond - currentChassisSpeeds.vyMetersPerSecond) / robotPeriod;
-    double accelXY = Math.hypot(accelX, accelY);
+    double accelXY = Math.hypot(accelX, accelY); //magnitude of acceleration
 
-    if (forward == 0 && strafe == 0) {
-        xMetersPerSecond = 0.0;
-        yMetersPerSecond = 0.0;
-    } else if (accelXY > MAX_ACCELERATION_MPS2) {
-        double accelAngle = Math.atan2(accelY, accelX);
-        double limitedAccelX = MAX_ACCELERATION_MPS2 * Math.cos(accelAngle);
+    if (accelXY > MAX_ACCELERATION_MPS2) {
+        double accelAngle = Math.atan2(accelY, accelX); //radians
+        double limitedAccelX = MAX_ACCELERATION_MPS2 * Math.cos(accelAngle); //mps^2
         double limitedAccelY = MAX_ACCELERATION_MPS2 * Math.sin(accelAngle);
-        xMetersPerSecond = currentChassisSpeeds.vxMetersPerSecond + (limitedAccelX * robotPeriod);
-        yMetersPerSecond = currentChassisSpeeds.vyMetersPerSecond + (limitedAccelY * robotPeriod);
+        //  vf=vi+at -> vf/v max gives us input to driveCartesian
+        forward = (currentChassisSpeeds.vxMetersPerSecond+(limitedAccelX * robotPeriod))/MAX_SPEED_MPS; 
+        strafe = (currentChassisSpeeds.vyMetersPerSecond+(limitedAccelY * robotPeriod))/MAX_SPEED_MPS;
     }
-
-      if (isFieldOriented) {
-        mecanumDrive.driveCartesian(forward, strafe, rotate, Rotation2d.fromDegrees(getHeadingDegrees()));
-      } else {
-        mecanumDrive.driveCartesian(forward, strafe, rotate, new Rotation2d());
+    if (isFieldOriented) {
+      mecanumDrive.driveCartesian(forward, strafe, rotate, Rotation2d.fromDegrees(getHeadingDegrees()));
+    } else {
+      mecanumDrive.driveCartesian(forward, strafe, rotate, new Rotation2d());
       }
     }
     
-  // #endregion
   public void driveToPoint(double targetX, double targetY, Rotation2d targetR){
+    //TODO: add acceleration limiter here too
     currentPosition = getPose();
     targetPosition = new Pose2d(targetX, targetY, targetR);
+    double forward = positionControllers[X].calculate(currentPosition.getX(), targetPosition.getX());
+    double strafe = positionControllers[Y].calculate(currentPosition.getY(), targetPosition.getY());
+    double rotate = Math.toRadians(thetaController.calculate(currentPosition.getRotation().getDegrees(), targetPosition.getRotation().getDegrees()));
     
-    ChassisSpeeds fieldRelativeSpeeds = controller.calculate(
-        currentPosition, 
-        targetPosition, 
-        0.0,  //target velocity
-        targetR 
-    );
-    
-    targetChassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
-        fieldRelativeSpeeds.vxMetersPerSecond,
-        fieldRelativeSpeeds.vyMetersPerSecond,
-        fieldRelativeSpeeds.omegaRadiansPerSecond,
-        currentPosition.getRotation() 
-    );
-    
-    MecanumDriveWheelSpeeds wheelSpeeds = kinematics.toWheelSpeeds(targetChassisSpeeds);
-    wheelSpeeds.desaturate(MAX_SPEED_MPS);
-    
-    pidControllers[FL].setSetpoint(wheelSpeeds.frontLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
-    pidControllers[FR].setSetpoint(wheelSpeeds.frontRightMetersPerSecond, SparkBase.ControlType.kVelocity);
-    pidControllers[BL].setSetpoint(wheelSpeeds.rearLeftMetersPerSecond, SparkBase.ControlType.kVelocity);
-    pidControllers[BR].setSetpoint(wheelSpeeds.rearRightMetersPerSecond, SparkBase.ControlType.kVelocity);
+    mecanumDrive.driveCartesian(forward, strafe, rotate, new Rotation2d());
   }
+  // #endregion
   
   private SparkBaseConfig applyConfig(){
     sparkBaseConfig = MotorControllerFactory.sparkConfig(DT_MOTOR_TYPE);
-    sparkBaseConfig.encoder.positionConversionFactor(POSITION_CONVERSION_FACTOR);
-    sparkBaseConfig.encoder.velocityConversionFactor(VELOCITY_CONVERSION_FACTOR);
-    sparkBaseConfig.closedLoop.pid(kP, kI, kD);
+    sparkBaseConfig.encoder
+      .positionConversionFactor(POSITION_CONVERSION_FACTOR)
+      .velocityConversionFactor(VELOCITY_CONVERSION_FACTOR);
+    sparkBaseConfig
+      .idleMode(IdleMode.kBrake)
+      .closedLoop.pid(velocitykP, velocitykI, velocitykD);
     return sparkBaseConfig;
   }
 
@@ -225,28 +195,28 @@ public class Drivetrain extends SubsystemBase{
 //#region speed setters
   public void setFL(double setSpeed){
     if (isPID) {
-      pidControllers[FL].setSetpoint(setSpeed*MAX_SPEED_MPS, SparkBase.ControlType.kVelocity);
+      pidControllers[FL].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
     } else {
       motors[FL].set(setSpeed);
     }
   }
   public void setBL(double setSpeed){
     if (isPID) {
-      pidControllers[BL].setSetpoint(setSpeed*MAX_SPEED_MPS, SparkBase.ControlType.kVelocity);
+      pidControllers[BL].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
     } else {
       motors[BL].set(setSpeed);
     }
   }
   public void setFR(double setSpeed){
     if (isPID) {
-      pidControllers[FR].setSetpoint(setSpeed*MAX_SPEED_MPS, SparkBase.ControlType.kVelocity);
+      pidControllers[FR].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
     } else {
       motors[FR].set(setSpeed);
     }
   }
   public void setBR(double setSpeed){
     if (isPID) {
-      pidControllers[BR].setSetpoint(setSpeed*MAX_SPEED_MPS, SparkBase.ControlType.kVelocity);
+      pidControllers[BR].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
     } else {
       motors[BR].set(setSpeed);
     }
@@ -255,10 +225,6 @@ public class Drivetrain extends SubsystemBase{
   
   public void changeFieldOriented() {
     this.isFieldOriented = !isFieldOriented;
-  }
-
-  public void calibrateGyro(){
-
   }
 
   public void zeroGyroHeading() {
@@ -272,6 +238,9 @@ public class Drivetrain extends SubsystemBase{
 
   public void stop() {
     mecanumDrive.stopMotor();
+    for (int i = 0; i<motors.length; i++){
+      motors[i].set(0.0);
+    }
   }
 
   // #region getter methods
@@ -323,10 +292,6 @@ public class Drivetrain extends SubsystemBase{
     return Math.hypot(gyro.getWorldLinearAccelX(), gyro.getWorldLinearAccelY());
   }
 
-  public double getGyroRate() {
-    return gyro.getRate();
-  }
-
   // #endregion
 
   @Override
@@ -370,9 +335,9 @@ public class Drivetrain extends SubsystemBase{
     // odometry
     builder.addDoubleArrayProperty("Robot Position (X, Y, Rotation)", 
       () -> new double[] { 
-        odometry.getPoseMeters().getX(), 
-        odometry.getPoseMeters().getY(), 
-        odometry.getPoseMeters().getRotation().getDegrees() }, null);
+        getPose().getX(), 
+        getPose().getY(), 
+        getPose().getRotation().getDegrees() }, null);
 
     // velocities
     builder.addDoubleProperty("Speeds/XSpeed (m/s)", this::getXSpeed, null);
@@ -383,15 +348,15 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Acceleration (m/s^2)", this::getAcceleration, null);
 
     // PID
-    builder.addDoubleProperty("PID/kP Value",() -> kP, (value) -> kP = value);
-    builder.addDoubleProperty("PID/kI Value",() -> kI, (value) -> kI = value);
-    builder.addDoubleProperty("PID/kD Value",() -> kD, (value) -> kD = value);
+    builder.addDoubleProperty("PID/kP Value",() -> velocitykP, (value) -> velocitykP = value);
+    builder.addDoubleProperty("PID/kI Value",() -> velocitykI, (value) -> velocitykI = value);
+    builder.addDoubleProperty("PID/kD Value",() -> velocitykD, (value) -> velocitykD = value);
     builder.addBooleanProperty("PID/PID Active", () -> this.isPID, (value) -> this.isPID = value);
-    builder.addDoubleProperty("PID/FL Velocity Error", () -> targetChassisSpeeds == null ? 0.0 : kinematics.toWheelSpeeds(targetChassisSpeeds).frontLeftMetersPerSecond - encoders[FL].getVelocity(), null);
-    builder.addDoubleProperty("PID/FR Velocity Error", () -> targetChassisSpeeds == null ? 0.0 : kinematics.toWheelSpeeds(targetChassisSpeeds).frontRightMetersPerSecond - encoders[FR].getVelocity(), null);
-    builder.addDoubleProperty("PID/BL Velocity Error", () -> targetChassisSpeeds == null ? 0.0 : kinematics.toWheelSpeeds(targetChassisSpeeds).rearLeftMetersPerSecond - encoders[BL].getVelocity(), null);
-    builder.addDoubleProperty("PID/BR Velocity Error", () -> targetChassisSpeeds == null ? 0.0 : kinematics.toWheelSpeeds(targetChassisSpeeds).rearRightMetersPerSecond - encoders[BR].getVelocity(), null);
-        
+    builder.addDoubleProperty("PID/x position error", () -> positionControllers[X].getPositionError(), null);
+    builder.addDoubleProperty("PID/y position error", () -> positionControllers[Y].getPositionError(), null);
+    builder.addDoubleProperty("PID/angular position error", () -> thetaController.getPositionError(), null);
+    //TODO: implement velocity error?
+  
     // motors
     builder.addDoubleProperty("Motors/FL Current (A)", motors[FL]::getOutputCurrent, null);
     builder.addDoubleProperty("Motors/BL Current (A)", motors[BL]::getOutputCurrent, null);

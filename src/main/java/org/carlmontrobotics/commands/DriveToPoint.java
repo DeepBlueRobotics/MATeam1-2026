@@ -15,8 +15,12 @@ public class DriveToPoint extends Command {
   private final Drivetrain drivetrain;
   private final Pose2d targetPosition;
   
-  public DriveToPoint(Drivetrain drivetrain, double targetX, double targetY, Rotation2d targetR) {
-  
+  public DriveToPoint(
+      Drivetrain drivetrain, 
+      double targetX, 
+      double targetY, 
+      Rotation2d targetR
+    ) {
     this.drivetrain = drivetrain;
     this.targetPosition = new Pose2d(targetX, targetY, targetR);
     
@@ -40,8 +44,8 @@ public class DriveToPoint extends Command {
   public boolean isFinished() {
     Pose2d currentPosition = drivetrain.getPose();
     double distanceError = currentPosition.getTranslation().getDistance(targetPosition.getTranslation());
-    double rotationError = Math.abs(currentPosition.getRotation().minus(targetPosition.getRotation()).getRadians());
-    return distanceError < POSITION_TOLERANCE_METERS && rotationError < ROTATION_TOLERANCE_RADIANS;
+    double rotationError = Math.abs(currentPosition.getRotation().minus(targetPosition.getRotation()).getDegrees());
+    return distanceError < POSITION_TOLERANCE_METERS && rotationError < ROTATION_TOLERANCE_DEGREES;
   }
 }
 

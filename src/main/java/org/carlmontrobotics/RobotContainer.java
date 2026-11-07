@@ -67,8 +67,9 @@ public class RobotContainer {
       // forward 1 meter
       //new DriveToPoint(drivetrain, 1.0, 0.0, new Rotation2d(0)),
       
-      // 1 sec wait
-      //Commands.waitSeconds(1.0)
+      // 3 sec wait
+      //new WaitCommand(3),
+      //drivetrain.stop()
   );
   }
 

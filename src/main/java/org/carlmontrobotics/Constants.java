@@ -18,39 +18,37 @@ public final class Constants {
         public static final double POSITION_CONVERSION_FACTOR = (WHEEL_DIAMETER_METERS * Math.PI) / GEAR_REDUCTION;
         public static final double VELOCITY_CONVERSION_FACTOR = POSITION_CONVERSION_FACTOR / 60.0;
         public static final double POSITION_TOLERANCE_METERS = 0.05; // 5 cm
-        public static final double ROTATION_TOLERANCE_RADIANS = Math.toRadians(5); // 5 degrees
+        public static final double ROTATION_TOLERANCE_DEGREES = 5; // 5 degrees
         
-        public static final double mu = 1; // static friction coefficient
+        public static final double mu = 0.7; // static friction coefficient
         public static final double g = 9.81;
         public static final double MAX_ACCELERATION_MPS2 = mu * g; // max acc = mu * 9.81 m/s^2
         
         public static final double MAX_SPEED_MPS = 2;
         public static final double MAX_ANGULAR_SPEED_RPS = 3;
-        public static final double TRACK_RADIUS = Math.hypot(WHEEL_BASE / 2.0, TRACK_WIDTH / 2.0);
-        public static final double MAX_ANGULAR_ACCEL_RPS2 = MAX_ACCELERATION_MPS2 / TRACK_RADIUS;
 
         public static final int FL = 0;
         public static final int BL = 1;
         public static final int FR = 2;
         public static final int BR = 3;
 
+        //for pos controllers
         public static final int X = 0;
         public static final int Y = 1;
 
-        // FL, BL, FR, BR
-        public static final int[] motorIDs = {1, 13, 2, 3};
+        public static final int[] motorIDs = {1, 13, 2, 3}; // FL, BL, FR, BR
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
-        public static double kP = 0.1; //TODO: tune pid
-        public static double kI = 0.0;
-        public static double kD = 0.0;
-        public static final double kP_ROTATION = 0.1;
-        public static final double kI_ROTATION = 0.0;
-        public static final double kD_ROTATION = 0.0;
-        public static final double kP_TRANSLATION = 0.1;
-        public static final double kI_TRANSLATION = 0.0;
-        public static final double kD_TRANSLATION = 0.0;
+        public static double velocitykP = 0.1; //TODO: tune pid. change to final
+        public static double velocitykI = 0.0;
+        public static double velocitykD = 0.0;
+        public static double rotationkP = 0.1;
+        public static double rotationkI = 0.0;
+        public static double rotationkD = 0.0;
+        public static double positionkP = 0.1;
+        public static double positionkI = 0.0;
+        public static double positionkD = 0.0;
     
     }
     public static final class OI {
