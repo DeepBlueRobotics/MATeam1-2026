@@ -138,7 +138,7 @@ public class Drivetrain extends SubsystemBase{
  
   //#region drive methods
   public void drive(double forward, double strafe, double rotate) {
-    double xMetersPerSecond = forward * MAX_SPEED_MPS;
+    /*double xMetersPerSecond = forward * MAX_SPEED_MPS;
     double yMetersPerSecond = strafe * MAX_SPEED_MPS;
     //double zRadiansPerSecond = rotate * MAX_ANGULAR_SPEED_RPS; 
     // physics: a = change in v/t!
@@ -153,7 +153,7 @@ public class Drivetrain extends SubsystemBase{
         //  vf=vi+at -> vf/v max gives us input to driveCartesian
         forward = (currentChassisSpeeds.vxMetersPerSecond+(limitedAccelX * robotPeriod))/MAX_SPEED_MPS; 
         strafe = (currentChassisSpeeds.vyMetersPerSecond+(limitedAccelY * robotPeriod))/MAX_SPEED_MPS;
-    }
+    }*/
     if (isFieldOriented) {
       mecanumDrive.driveCartesian(forward, strafe, rotate, Rotation2d.fromDegrees(getHeadingDegrees()));
     } else {
@@ -162,7 +162,7 @@ public class Drivetrain extends SubsystemBase{
     }
     
   public void driveToPoint(double targetX, double targetY, Rotation2d targetR){
-    //TODO: add acceleration limiter here too
+    //TODO: add acceleration limiter here too?
     currentPosition = getPose();
     targetPosition = new Pose2d(targetX, targetY, targetR);
     double forward = positionControllers[X].calculate(currentPosition.getX(), targetPosition.getX());

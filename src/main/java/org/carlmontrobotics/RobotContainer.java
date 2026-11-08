@@ -59,8 +59,8 @@ public class RobotContainer {
 
   private void setBindingsManipulator() {}
 
-  public Command getAutonomousCommand() {
-    return new SequentialCommandGroup(
+  //public Command getAutonomousCommand() {
+    //return new SequentialCommandGroup(
       // reset odometry
       //new InstantCommand(() -> drivetrain.resetOdometry(new Pose2d(0, 0, new Rotation2d())), drivetrain),
       
@@ -70,8 +70,8 @@ public class RobotContainer {
       // 3 sec wait
       //new WaitCommand(3),
       //drivetrain.stop()
-  );
-  }
+  //);
+  //}
 
   private double getStickValue(GenericHID hid, Axis axis) {
     return hid.getRawAxis(axis.value) * (axis == Axis.kLeftY || axis == Axis.kRightY ? -1 : 1);
