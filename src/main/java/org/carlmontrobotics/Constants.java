@@ -9,11 +9,6 @@ import edu.wpi.first.wpilibj.XboxController.Button;
 
 public final class Constants {
     public static final class DrivetrainC {
-        public static final double robotPeriod = 0.02; //20ms
-        
-        public static final double WHEEL_BASE = 0.30734; 
-        public static final double TRACK_WIDTH = 0.5334; 
-
         public static final double WHEEL_DIAMETER_METERS = 0.15; // TODO
         public static final double GEAR_REDUCTION = 8.5; 
         public static final double POSITION_CONVERSION_FACTOR = (WHEEL_DIAMETER_METERS * Math.PI) / GEAR_REDUCTION;
@@ -41,18 +36,9 @@ public final class Constants {
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
-        public static double velocitykP = 0.1; //TODO: tune pid. change to final
-        public static double velocitykI = 0.0;
-        public static double velocitykD = 0.0;
-        public static double rotationkP = 0.1;
-        public static double rotationkI = 0.0;
-        public static double rotationkD = 0.0;
-        public static double positionXkP = 0.1;
-        public static double positionXkI = 0.0;
-        public static double positionXkD = 0.0;
-        public static double positionYkP = 0.1;
-        public static double positionYkI = 0.0;
-        public static double positionYkD = 0.0;
+        public static double kP = 0.1; //TODO: tune pid. change to final
+        public static double kI = 0.0;
+        public static double kD = 0.0;
     
     }
     public static final class OI {

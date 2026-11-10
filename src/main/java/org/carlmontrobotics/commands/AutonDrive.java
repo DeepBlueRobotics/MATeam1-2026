@@ -19,26 +19,26 @@ public class AutonDrive extends Command {
 
   @Override
   public void initialize() {
-    drivetrain.setIsPID(false);
+    drivetrain.setIsPID(true);
     timer.reset();
     timer.start();
   }
   
   @Override
   public void execute() {
-    drivetrain.drive(0.25, 0, 0); 
+    drivetrain.drive(0.25, 0, 0); //since maxspeed 4mps, speed here is 1mps
   }
 
   @Override
   public void end(boolean interrupted) {
     drivetrain.stop();
-    drivetrain.setIsPID(false);
+    drivetrain.setIsPID(true);
     timer.stop();
   }
 
   @Override
   public boolean isFinished() {
-    return timer.get() > 2.0;
+    return timer.get() > 2.0; //robot drives for about 2m
 }
 }
 

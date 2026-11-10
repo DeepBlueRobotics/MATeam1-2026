@@ -58,8 +58,7 @@ public class RobotContainer {
   private void setBindingsManipulator() {}
 
   public Command getAutonomousCommand() {
-    //to be implemented
-    return Commands.print("No autonomous command configured");
+    return new AutonDrive(drivetrain);
   }
 
   private double getStickValue(GenericHID hid, Axis axis) {

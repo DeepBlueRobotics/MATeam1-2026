@@ -104,7 +104,7 @@ public class Drivetrain extends SubsystemBase{
     SmartDashboard.putData(this);
   }
  
-  //#region drive methods
+  //#region drive method
   public void drive(double forward, double strafe, double rotate) {
     if (isFieldOriented) {
       mecanumDrive.driveCartesian(forward, strafe, rotate, Rotation2d.fromDegrees(getHeadingDegrees()));
@@ -121,7 +121,7 @@ public class Drivetrain extends SubsystemBase{
       .velocityConversionFactor(VELOCITY_CONVERSION_FACTOR);
     sparkBaseConfig
       .idleMode(IdleMode.kBrake)
-      .closedLoop.pid(velocitykP, velocitykI, velocitykD);
+      .closedLoop.pid(kP, kI, kD);
     return sparkBaseConfig;
   }
 //#region speed setters
@@ -186,20 +186,12 @@ public class Drivetrain extends SubsystemBase{
     return Math.IEEEremainder(-gyroAngle, 360);
   }
 
-  public double getHeadingRadians() {
-    return Math.toRadians(getHeadingDegrees());
-  }
-
   public double getPitch() {
     return gyro.getPitch(); // deg
   }
 
   public double getPitchVelocity() {
     return gyro.getRawGyroX(); // deg/sec
-  }
-
-  public double getAcceleration(){
-    return Math.hypot(gyro.getWorldLinearAccelX(), gyro.getWorldLinearAccelY());
   }
 
   // #endregion
@@ -240,19 +232,11 @@ public class Drivetrain extends SubsystemBase{
     builder.addBooleanProperty("Gyro/Connected", gyro::isConnected, null);
     builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
     
-    // acceleration
-    builder.addDoubleProperty("Acceleration (m/s^2)", this::getAcceleration, null);
-
     // PID
-    builder.addDoubleProperty("PID/kP Value",() -> velocitykP, (value) -> velocitykP = value);
-    builder.addDoubleProperty("PID/kI Value",() -> velocitykI, (value) -> velocitykI = value);
-    builder.addDoubleProperty("PID/kD Value",() -> velocitykD, (value) -> velocitykD = value);
+    builder.addDoubleProperty("PID/kP Value",() -> kP, (value) -> kP = value);
+    builder.addDoubleProperty("PID/kI Value",() -> kI, (value) -> kI = value);
+    builder.addDoubleProperty("PID/kD Value",() -> kD, (value) -> kD = value);
     builder.addBooleanProperty("PID/PID Active", () -> this.isPID, (value) -> this.isPID = value);
-    // motors
-    builder.addDoubleProperty("Motors/FL Current (A)", motors[FL]::getOutputCurrent, null);
-    builder.addDoubleProperty("Motors/BL Current (A)", motors[BL]::getOutputCurrent, null);
-    builder.addDoubleProperty("Motors/FR Current (A)", motors[FR]::getOutputCurrent, null);
-    builder.addDoubleProperty("Motors/BR Current (A)", motors[BR]::getOutputCurrent, null);
-  }
   // #endregion
+  }
 }
