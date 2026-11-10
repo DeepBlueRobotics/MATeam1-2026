@@ -55,7 +55,6 @@ public class Drivetrain extends SubsystemBase{
     private ChassisSpeeds currentChassisSpeeds;
     private ChassisSpeeds targetChassisSpeeds;
     private Pose2d currentPosition;
-    private Pose2d targetPosition;
 
     // Configurations
     private SparkBaseConfig sparkBaseConfig;
@@ -130,6 +129,7 @@ public class Drivetrain extends SubsystemBase{
       getCurrentWheelPosition()
     );
 
+    
     mecanumDrive = new MecanumDrive(
       this::setFL,  
       this::setBL,  
@@ -150,11 +150,9 @@ public class Drivetrain extends SubsystemBase{
 
    public void driveToPoint(double targetX, double targetY, Rotation2d targetR){
     currentPosition = getPose();
-    targetPosition = new Pose2d(targetX, targetY, targetR);
-    
     double xVelocity = positionControllers[X].calculate(currentPosition.getX(), targetX);
     double yVelocity = positionControllers[Y].calculate(currentPosition.getY(), targetY);
-    double rVelocityRadians = thetaController.calculate(getHeadingRadians(), targetR.getRadians());
+    double rVelocityRadians = thetaController.calculate(currentPosition.getRotation().getRadians(), targetR.getRadians());
     
     ChassisSpeeds fieldRelativeSpeeds = new ChassisSpeeds(xVelocity, yVelocity, rVelocityRadians);
     targetChassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
@@ -244,7 +242,7 @@ public class Drivetrain extends SubsystemBase{
     Pose2d currentPose = getPose();
     positionControllers[X].reset(currentPose.getX());
     positionControllers[Y].reset(currentPose.getY());
-    thetaController.reset(currentPose.getRotation().getDegrees());
+    thetaController.reset(currentPose.getRotation().getRadians());
   }
 
   public void stop() {

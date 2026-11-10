@@ -20,6 +20,7 @@ import edu.wpi.first.math.MathUtil;
 
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.PrintCommand;
@@ -45,7 +46,7 @@ public class RobotContainer {
   private void setDefaultCommands() {
     drivetrain.setDefaultCommand(new TeleopDrive(
       drivetrain,
-      () -> processedAxisValue(driverController, Axis.kLeftY),   // foward
+      () -> processedAxisValue(driverController, Axis.kLeftY),   // forward
       () -> processedAxisValue(driverController, Axis.kLeftX),   // strafe
       () -> processedAxisValue(driverController, Axis.kRightX),   // rotate
       () -> driverController.getRawButton(SLOW_MODE_BUTTON) // slow mode
@@ -55,11 +56,17 @@ public class RobotContainer {
   private void setBindingsDriver() {
     new JoystickButton(driverController, ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
+    new JoystickButton(driverController, BRAKE_BUTTON) //button so that robot doesnt run away during testing auton
+        .onTrue(Commands.runOnce(() -> {
+            drivetrain.stop();
+            CommandScheduler.getInstance().cancelAll();
+        }, drivetrain));
   }
 
   private void setBindingsManipulator() {}
 
   public Command getAutonomousCommand() {
+    //to be implemented
     return Commands.print("No autonomous command configured");
   }
 

@@ -2,6 +2,7 @@ package org.carlmontrobotics;
 
 import org.carlmontrobotics.lib199.MotorConfig;
 
+import edu.wpi.first.wpilibj.XboxController.Axis;
 // lib199
 import edu.wpi.first.wpilibj.XboxController.Button;
 
@@ -10,8 +11,8 @@ public final class Constants {
     public static final class DrivetrainC {
         public static final double robotPeriod = 0.02; //20ms
         
-        public static final double WHEEL_BASE = 0.3; // TODO
-        public static final double TRACK_WIDTH = 0.3; 
+        public static final double WHEEL_BASE = 0.30734; 
+        public static final double TRACK_WIDTH = 0.5334; 
 
         public static final double WHEEL_DIAMETER_METERS = 0.15; // TODO
         public static final double GEAR_REDUCTION = 8.5; 
@@ -56,14 +57,16 @@ public final class Constants {
     }
     public static final class OI {
         public static final class Driver {
+            //may change
             public static final int port = 0;
             public static final int ZERO_GYRO_BUTTON = Button.kRightBumper.value;
             public static final int SLOW_MODE_BUTTON = Button.kLeftBumper.value;
+            public static final Axis RAMP_BUTTON = Axis.kRightTrigger;
+            public static final int BRAKE_BUTTON = Button.kB.value;
         }
         public static final class Manipulator {
             public static final int port = 1;
             public static final double DEAD_BAND_VALUE = 0.05;
         }
-        
     }
 }

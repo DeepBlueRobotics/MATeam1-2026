@@ -6,13 +6,10 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 
 // math
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class DriveToPoint extends Command {
 
-  private Pose2d currentPosition;
   private Drivetrain drivetrain;
   private Pose2d targetPosition;
   
@@ -40,6 +37,7 @@ public class DriveToPoint extends Command {
   @Override
   public void end(boolean interrupted) {
     drivetrain.stop();
+    drivetrain.setIsPID(false);
   }
 
   @Override
