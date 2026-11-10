@@ -46,9 +46,12 @@ public final class Constants {
         public static double rotationkP = 0.1;
         public static double rotationkI = 0.0;
         public static double rotationkD = 0.0;
-        public static double positionkP = 0.1;
-        public static double positionkI = 0.0;
-        public static double positionkD = 0.0;
+        public static double positionXkP = 0.1;
+        public static double positionXkI = 0.0;
+        public static double positionXkD = 0.0;
+        public static double positionYkP = 0.1;
+        public static double positionYkI = 0.0;
+        public static double positionYkD = 0.0;
     
     }
     public static final class OI {

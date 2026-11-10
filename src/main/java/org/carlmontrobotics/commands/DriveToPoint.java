@@ -7,28 +7,30 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 // math
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
-
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class DriveToPoint extends Command {
 
-  private final Drivetrain drivetrain;
-  private final Pose2d targetPosition;
+  private Pose2d currentPosition;
+  private Drivetrain drivetrain;
+  private Pose2d targetPosition;
   
   public DriveToPoint(
       Drivetrain drivetrain, 
-      double targetX, 
-      double targetY, 
-      Rotation2d targetR
+      Pose2d targetPosition
     ) {
     this.drivetrain = drivetrain;
-    this.targetPosition = new Pose2d(targetX, targetY, targetR);
+    this.targetPosition = targetPosition; 
     
     addRequirements(drivetrain);
   }
 
   @Override
-  public void initialize() {}
+  public void initialize() {
+    drivetrain.setIsPID(true); //turn on velocity pid thing
+    drivetrain.resetPositionalPID(); 
+  }
   
   @Override
   public void execute() {
