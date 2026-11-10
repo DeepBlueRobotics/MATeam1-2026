@@ -1,7 +1,6 @@
 package org.carlmontrobotics;
 
 //199 files 
-import org.carlmontrobotics.subsystems.*;
 import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.*;
 import org.carlmontrobotics.Constants.OI;
@@ -11,11 +10,8 @@ import static org.carlmontrobotics.Constants.OI.Manipulator.*;
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController.Axis;
-import edu.wpi.first.wpilibj.XboxController.Button;
 
 //math
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.MathUtil;
 
 //commands
@@ -23,13 +19,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.PrintCommand;
-import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 
 //control bindings
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
-import edu.wpi.first.wpilibj2.command.button.POVButton;
-import edu.wpi.first.wpilibj2.command.button.Trigger; 
 
 public class RobotContainer {
   private final Drivetrain drivetrain = new Drivetrain();
