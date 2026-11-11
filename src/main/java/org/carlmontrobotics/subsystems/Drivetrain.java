@@ -96,10 +96,10 @@ public class Drivetrain extends SubsystemBase{
     }
 
     mecanumDrive = new MecanumDrive(
-      this::setFL,  
-      this::setBL,  
-      this::setFR, 
-      this::setBR
+      speed -> setWheelSpeed(FL, speed),
+      speed -> setWheelSpeed(BL, speed),
+      speed -> setWheelSpeed(FR, speed),
+      speed -> setWheelSpeed(BR, speed)
     );
     SmartDashboard.putData(this);
   }
@@ -124,33 +124,12 @@ public class Drivetrain extends SubsystemBase{
       .closedLoop.pid(kP, kI, kD);
     return sparkBaseConfig;
   }
-//#region speed setters
-  public void setFL(double setSpeed){
+//#region speed setter
+  private void setWheelSpeed(int wheel, double setSpeed) {
     if (isPID) {
-      pidControllers[FL].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
+      pidControllers[wheel].setSetpoint(setSpeed * MAX_SPEED_MPS, ControlType.kVelocity);
     } else {
-      motors[FL].set(setSpeed);
-    }
-  }
-  public void setBL(double setSpeed){
-    if (isPID) {
-      pidControllers[BL].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
-    } else {
-      motors[BL].set(setSpeed);
-    }
-  }
-  public void setFR(double setSpeed){
-    if (isPID) {
-      pidControllers[FR].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
-    } else {
-      motors[FR].set(setSpeed);
-    }
-  }
-  public void setBR(double setSpeed){
-    if (isPID) {
-      pidControllers[BR].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
-    } else {
-      motors[BR].set(setSpeed);
+      motors[wheel].set(setSpeed);
     }
   }
 //#endregion
