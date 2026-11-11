@@ -11,6 +11,7 @@ import edu.wpi.first.math.controller.PIDController;
 public class BalanceCommand extends Command {
     private final Drivetrain drivetrain;
     private final PIDController balancePID;
+    private boolean hasClimbed;
   
   public BalanceCommand(Drivetrain drivetrain) {
     this.drivetrain = drivetrain;
@@ -23,6 +24,7 @@ public class BalanceCommand extends Command {
   public void initialize() {
     drivetrain.stop();
     balancePID.reset();
+    hasClimbed = false;
     drivetrain.setIsPID(true);
     if (drivetrain.getIsFieldOriented()) {
       drivetrain.changeFieldOriented();
@@ -32,10 +34,21 @@ public class BalanceCommand extends Command {
   @Override
   public void execute() {
     double currentPitch = drivetrain.getPitch();
-    double forward = balancePID.calculate(currentPitch, 0.0);
-    forward = MathUtil.clamp(forward, -0.5, 0.5);
-    if (balancePID.atSetpoint()) {
-      forward = 0.0;
+
+    if (!hasClimbed && Math.abs(currentPitch) > 10.0) {
+      hasClimbed = true;
+      balancePID.reset();
+    }
+
+    double forward;
+    if (!hasClimbed) {
+      forward = 0.15;
+    } else {
+      forward = -balancePID.calculate(currentPitch, 0.0);
+      forward = MathUtil.clamp(forward, -0.5, 0.5);
+      if (balancePID.atSetpoint()) {
+        forward = 0.0;
+      }
     }
     drivetrain.drive(forward, 0.0, 0.0);
   }
