@@ -43,7 +43,6 @@ public class RobotContainer {
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
   //MyRamp ramp = new MyRamp();
-  Drivetrain drivetrain = new Drivetrain();
   MyRamp ramp = new MyRamp();
 
   public RobotContainer() {
@@ -61,16 +60,11 @@ public class RobotContainer {
     //   () -> ProcessedAxisValue(driverController, Axis.kRightX)),
     //   () -> driverController.getRawButton(OI.Driver.slowDriveButton)
     // ));
-    drivetrain.setDefaultCommand(new Drive(
-      processedAxisValue(driverController, Axis.kLeftY),
-      processedAxisValue(driverController, Axis.kRightX),
-      processedAxisValue(driverController, Axis.kRightY),
-      drivetrain));
     // DoubleSupplier leftY, DoubleSupplier rightX, DoubleSupplier rightY, Drivetrain drivetrain
     
   }
   private void setBindingsDriver() {
-    new JoystickButton(driverController, Button.kY.value).onTrue(new InstantCommand(Drivetrain::changeDriverMode, drivetrain));
+    
   }
   private void setBindingsManipulator() {
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampForward()).onFalse(new StopRamp());

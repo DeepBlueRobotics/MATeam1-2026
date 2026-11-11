@@ -12,16 +12,18 @@ import org.carlmontrobotics.Constants;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
+import com.revrobotics.spark.config.SparkMaxConfig;
+
 public class MyRamp extends SubsystemBase {
   /** Creates a new MyRamp. */
   SparkBase rampMotor;
+  SparkMaxConfig config;
   public MyRamp() {
-    rampMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO_550);
-
+    rampMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
+    SparkMaxConfig config = new SparkMaxConfig();
   }
   
   public void moveRamp(double speed){
-    rampMotor.set(speed * Constants.OI.DrivetrainC.MOTOR_SLOWDOWN);
   }
   @Override
   public void periodic() {
