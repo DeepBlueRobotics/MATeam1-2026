@@ -19,7 +19,6 @@ public class RobotContainer {
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   
   public RobotContainer() {
-    getAutonomousCommand();
     setBindingsDriver();
   }
 
