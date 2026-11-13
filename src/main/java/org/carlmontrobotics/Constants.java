@@ -28,6 +28,8 @@ public final class Constants {
             // SPEED TBD
             public static final double RAMP_BACKWARD_SPEED = -0.05;
             // SPEED TBD
+            public static final boolean RAMP_INVERTED = false;
+            // WILL CHANGE LATER IF NECESSARY
         }
     }
 }

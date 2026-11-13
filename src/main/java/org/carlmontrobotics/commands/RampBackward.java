@@ -4,16 +4,16 @@
 
 package org.carlmontrobotics.commands;
 
-import org.carlmontrobotics.subsystems.MyRamp;
+import org.carlmontrobotics.subsystems.Ramp;
 import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class RampBackward extends Command {
 
-  private final MyRamp ramp;
+  private final Ramp ramp;
   double rampSpeed = -0.2; // The speed is higher because there are no cubes when the ramp is resetting.
   /** Creates a new RampBackwards. */
-  public RampBackward(MyRamp ramp) {
+  public RampBackward(Ramp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.ramp = ramp;
     this.addRequirements(this.ramp);

@@ -43,7 +43,7 @@ public class RobotContainer {
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
   public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
   //MyRamp ramp = new MyRamp();
-  MyRamp ramp = new MyRamp();
+  Ramp ramp = new Ramp();
 
   public RobotContainer() {
 

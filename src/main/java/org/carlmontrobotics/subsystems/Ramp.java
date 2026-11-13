@@ -5,26 +5,41 @@
 package org.carlmontrobotics.subsystems;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkBase;
 
-import org.carlmontrobotics.subsystems.MyRamp;
+import org.carlmontrobotics.subsystems.Ramp;
 import org.carlmontrobotics.Constants;
+import org.carlmontrobotics.Constants.OI.RampC;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import com.revrobotics.spark.config.SparkBaseConfig;
 
-public class MyRamp extends SubsystemBase {
+public class Ramp extends SubsystemBase {
   /** Creates a new MyRamp. */
   SparkBase rampMotor;
   SparkBaseConfig config;
-  public MyRamp() {
+  RelativeEncoder encoder;
+  public Ramp() {
     SparkBaseConfig config = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
+    config.encoder.positionConversionFactor(360);
+    config.inverted(RampC.RAMP_INVERTED);
+    config.encoder.velocityConversionFactor(6);
+    /* This is how to convert from rotations to degrees */
     rampMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO, config);
-
+    encoder = rampMotor.getEncoder();
   }
   
   public void moveRamp(double speed){
+    rampMotor.set(speed);
+  }
+  public double getPosition() {
+    return encoder.getPosition();
+  }
+  public double getVelocity() {
+    return encoder.getVelocity();
   }
   @Override
   public void periodic() {
