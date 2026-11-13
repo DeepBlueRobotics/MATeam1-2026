@@ -48,6 +48,7 @@ public final class Constants {
             public static final int port = 0;
             public static final int ZERO_GYRO_BUTTON = Button.kRightBumper.value;
             public static final int SLOW_MODE_BUTTON = Button.kLeftBumper.value;
+            public static final int BALANCE_BUTTON = Button.kX.value;
         }
         public static final class Manipulator {
             public static final int port = 1;
