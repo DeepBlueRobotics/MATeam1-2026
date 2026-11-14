@@ -4,12 +4,14 @@
 
 package org.carlmontrobotics.subsystems;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import com.revrobotics.spark.SparkBase;
 
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
+
 import org.carlmontrobotics.Constants.OI.DrivetrainC;
 
 public class Drivetrain extends SubsystemBase {
@@ -17,11 +19,10 @@ public class Drivetrain extends SubsystemBase {
   SparkBase leftMotor;
   SparkBase rightMotor;
   public static boolean isArcadeDrive = false;
-  
 
   public Drivetrain() {
-    leftMotor = MotorControllerFactory.createSpark(DrivetrainC.LEFT_MOTOR_PORT, MotorConfig.NEO);
-    rightMotor = MotorControllerFactory.createSpark(DrivetrainC.RIGHT_MOTOR_PORT, MotorConfig.NEO);
+    leftMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
+    rightMotor = MotorControllerFactory.createSpark(4, MotorConfig.NEO);
 
   }
 
@@ -30,10 +31,18 @@ public class Drivetrain extends SubsystemBase {
     rightMotor.set(rightSpeed);
   }
 
-public void arcadeDrive(double forward, double turn){
-  leftMotor.set((forward + turn) * DrivetrainC.MOTOR_SLOWDOWN);
-  rightMotor.set((forward - turn) * DrivetrainC.MOTOR_SLOWDOWN);
-}
+  public void arcadeDrive(double speed, double turn) {
+    leftMotor.set(MathUtil.clamp(speed + turn,-1,01) * DrivetrainC.MOTOR_SLOWDOWN);
+    rightMotor.set(MathUtil.clamp(speed - turn,-1,01) * DrivetrainC.MOTOR_SLOWDOWN);
+  }
+
+  public static void changeDriverMode() {
+    if (isArcadeDrive == false) {
+      isArcadeDrive = true;
+    }
+    else
+      isArcadeDrive = false;
+  }
 
   @Override
   public void periodic() {

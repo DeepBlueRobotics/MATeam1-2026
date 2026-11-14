@@ -13,23 +13,19 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class Drive extends Command {
-  /** Creates a new Drive. */
-  Drivetrain drivetrain;
   DoubleSupplier leftY;
-  DoubleSupplier rightX;
   DoubleSupplier rightY;
-  BooleanSupplier isArcadeDrive;
+  DoubleSupplier rightX;
+  Drivetrain drivetrain;
+  /** Creates a new Drive. */
 
-  public Drive(Drivetrain drivetrain, DoubleSupplier leftY, DoubleSupplier rightY, DoubleSupplier rightX, BooleanSupplier isArcadeDrive) {
+
+  public Drive(DoubleSupplier leftY, DoubleSupplier rightX, DoubleSupplier rightY, Drivetrain drivetrain) {
     // Use addRequirements() here to declare subsystem dependencies.
-    this.drivetrain = drivetrain;
-    this.rightY = rightY;
     this.leftY = leftY;
+    this.rightY = rightY;
     this.rightX = rightX;
-    this.isArcadeDrive = isArcadeDrive;
-
-    addRequirements(drivetrain);
-
+    this.drivetrain = drivetrain;
   }
 
   // Called when the command is initially scheduled.
@@ -41,8 +37,8 @@ public class Drive extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    if (isArcadeDrive.getAsBoolean()) {
-     drivetrain.arcadeDrive(leftY.getAsDouble(), rightY.getAsDouble());
+    if (Drivetrain.isArcadeDrive) {
+      drivetrain.arcadeDrive(leftY.getAsDouble(), rightX.getAsDouble());
     }
     else {
       drivetrain.tankDrive(leftY.getAsDouble(), rightY.getAsDouble());
