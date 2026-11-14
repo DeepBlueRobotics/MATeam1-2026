@@ -10,7 +10,6 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkBase;
 
 import org.carlmontrobotics.subsystems.Ramp;
-import org.carlmontrobotics.Constants;
 import org.carlmontrobotics.Constants.OI.RampC;
 import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
