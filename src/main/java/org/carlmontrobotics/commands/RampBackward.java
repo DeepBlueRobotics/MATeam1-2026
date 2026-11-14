@@ -4,6 +4,7 @@
 
 package org.carlmontrobotics.commands;
 
+import org.carlmontrobotics.Constants.OI.RampC;
 import org.carlmontrobotics.subsystems.Ramp;
 import edu.wpi.first.wpilibj2.command.Command;
 
@@ -11,7 +12,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class RampBackward extends Command {
 
   private final Ramp ramp;
-  double rampSpeed = -0.2; // The speed is higher because there are no cubes when the ramp is resetting.
   /** Creates a new RampBackwards. */
   public RampBackward(Ramp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
@@ -26,7 +26,7 @@ public class RampBackward extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    ramp.moveRamp(rampSpeed);
+    ramp.moveRamp(RampC.RAMP_BACKWARD_SPEED);
   }
   // Called once the command ends or is interrupted.
   @Override

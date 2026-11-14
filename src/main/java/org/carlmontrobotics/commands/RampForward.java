@@ -4,6 +4,7 @@
 
 package org.carlmontrobotics.commands;
 
+import org.carlmontrobotics.Constants.OI.RampC;
 import org.carlmontrobotics.subsystems.Ramp;
 import edu.wpi.first.wpilibj2.command.Command;
 
@@ -11,7 +12,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class RampForward extends Command {
 
   private final Ramp ramp;
-  double rampSpeed = 0.1;
   /** Creates a new RampForward. */
   public RampForward(Ramp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
@@ -28,7 +28,7 @@ public class RampForward extends Command {
   // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
-    ramp.moveRamp(rampSpeed);
+    ramp.moveRamp(RampC.RAMP_FORWARD_SPEED);
   }
 
   // Called once the command ends or is interrupted.
