@@ -15,7 +15,7 @@ public class RampForward extends Command {
   /** Creates a new RampForward. */
   public RampForward(MyRamp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
-    this.ramp = ramp;
+    this.ramp = ramp; 
     this.addRequirements(this.ramp);
   }
 

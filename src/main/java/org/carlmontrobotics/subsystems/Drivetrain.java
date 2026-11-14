@@ -16,7 +16,7 @@ public class Drivetrain extends SubsystemBase {
   /** Creates a new Drivetrain. */
   SparkBase leftMotor;
   SparkBase rightMotor;
-  public static boolean isArcadeDrive = true;
+  public static boolean isArcadeDrive = false;
   
 
   public Drivetrain() {

@@ -11,7 +11,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 public class RampStop extends Command {
 
   private final MyRamp ramp;
-  double rampSpeed = 0; // The speed is higher because there are no cubes when the ramp is resetting.
+  double rampSpeed = 0.2; // The speed is higher because there are no cubes when the ramp is resetting.
   /** Creates a new RampBackwards. */
   public RampStop(MyRamp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
