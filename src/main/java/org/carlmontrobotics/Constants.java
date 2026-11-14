@@ -10,8 +10,11 @@ public final class Constants {
             public static final int port = 0;
         }
         public static final class DumperC {
-            public static final double DUMPER_FORWARD_SPEED = 0.05;
-            public static final double DUMPER_BACKWARD_SPEED = -0.05;
+            public static final double DUMPER_FORWARD_SPEED = 0.05; //TODO: these speeds are too slow
+            public static final double DUMPER_BACKWARD_SPEED = -0.025;
+            public static final int DUMPER_GEAR_RATIO = 60; //TODO: determine gear ratios
+            public static final double MIN_ANGLE_DEG = -30; //TODO
+            public static final double MAX_ANGLE_DEG = 88;
             public static final MotorConfig DUMPER_MOTOR_TYPE = MotorConfig.NEO;
             public static final int DUMPER_MOTOR = 20;
             public static final int RAMP_BUTTON = Button.kRightBumper.value;
