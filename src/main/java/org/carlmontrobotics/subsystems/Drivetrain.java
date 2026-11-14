@@ -106,11 +106,12 @@ public class Drivetrain extends SubsystemBase{
  
   //#region drive method
   public void drive(double forward, double strafe, double rotate) {
-    if (isFieldOriented) {
-      mecanumDrive.driveCartesian(forward, strafe, rotate, Rotation2d.fromDegrees(getHeadingDegrees()));
-    } else {
-      mecanumDrive.driveCartesian(forward, strafe, rotate, new Rotation2d());
-    }
+    mecanumDrive.driveCartesian(
+      forward, 
+      strafe, 
+      rotate, 
+      isFieldOriented ? Rotation2d.fromDegrees(getHeadingDegrees()) 
+                      : new Rotation2d());
   }
   // #endregion
   
@@ -144,13 +145,13 @@ public class Drivetrain extends SubsystemBase{
 
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle(); 
-    System.out.println("Reset gyro heading");
+    System.out.println("Gyro heading was reset");
   }
 
   public void stop() {
     mecanumDrive.stopMotor();
     for (int i = 0; i<motors.length; i++){
-      motors[i].set(0.0);
+      setWheelSpeed(i, 0.0);
     }
   }
 
@@ -180,7 +181,7 @@ public class Drivetrain extends SubsystemBase{
     //gyro
     if (!gyro.isConnected()) {
       if (isFieldOriented) {
-        // isFieldOriented = false; 
+        isFieldOriented = false; 
         if (Timer.getFPGATimestamp() - timeStampLatestGyroError > 5) {
           Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
             .withDisplaySeconds(5)
