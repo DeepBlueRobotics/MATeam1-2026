@@ -32,8 +32,15 @@ public final class Constants {
         public static double kP = 0.1; //TODO: tune pid. change to final
         public static double kI = 0.0;
         public static double kD = 0.0;
-    
     }
+    public static final class AutonC{
+        public static final double turnkP = 0.1; //TODO: tune pid. change to final
+        public static final double turnkI = 0.0;
+        public static final double turnkD = 0.0;
+        public static final double AUTON_DRIVE_PERCENTAGE = 0.2; 
+        public static final double AUTON_ALIGN_PERCENTAGE = 0.3; 
+        public static final double AUTON_DRIVE_TIME = 3.0; //seconds
+        }
     public static final class OI {
         public static final class Driver {
             //may change

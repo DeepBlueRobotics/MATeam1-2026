@@ -2,6 +2,7 @@ package org.carlmontrobotics.commands;
 
 import org.carlmontrobotics.subsystems.Drivetrain;
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutonC.*;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -17,7 +18,7 @@ public class AlignToAngle extends Command {
   public AlignToAngle(Drivetrain drivetrain, double targetAngle) {
     this.drivetrain = drivetrain;
     this.targetAngle = targetAngle;
-    this.turnPID = new PIDController(0.015, 0.0, 0.0);
+    this.turnPID = new PIDController(turnkP, turnkI, turnkD);
     this.turnPID.enableContinuousInput(-180.0, 180.0);
     this.turnPID.setTolerance(ROTATION_TOLERANCE_DEGREES); // 5deg
 
@@ -26,20 +27,18 @@ public class AlignToAngle extends Command {
 
   @Override
   public void initialize() {
-    drivetrain.setIsPID(false);
     turnPID.reset();
   }
   
   @Override
   public void execute() {
-    double rotateSpeed = MathUtil.clamp(turnPID.calculate(drivetrain.getHeadingDegrees(), targetAngle), -0.5, 0.5);
+    double rotateSpeed = MathUtil.clamp(turnPID.calculate(drivetrain.getHeadingDegrees(), targetAngle), -AUTON_ALIGN_PERCENTAGE, AUTON_ALIGN_PERCENTAGE);
     drivetrain.drive(0.0, 0.0, rotateSpeed);
   }
 
   @Override
   public void end(boolean interrupted) {
     drivetrain.stop();
-    drivetrain.setIsPID(true);
   }
 
   @Override
