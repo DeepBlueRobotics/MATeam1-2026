@@ -42,6 +42,8 @@ public final class Constants {
             public static final int SLOW_MODE_BUTTON = Button.kLeftBumper.value;
             public static final Axis RAMP_BUTTON = Axis.kRightTrigger;
             public static final int BRAKE_BUTTON = Button.kB.value;
+            public static final int TURN_TO_0_BUTTON = Button.kY.value;
+            public static final int TURN_TO_180_BUTTON = Button.kA.value;
         }
         public static final class Manipulator {
             public static final int port = 1;

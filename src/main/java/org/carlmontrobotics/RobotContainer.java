@@ -28,6 +28,12 @@ public class RobotContainer {
             drivetrain.stop();
             CommandScheduler.getInstance().cancelAll();
         }, drivetrain));
+    new JoystickButton(driverController, TURN_TO_0_BUTTON) //turns directly forward
+        .whileTrue(new AlignToAngle(drivetrain, 0.0));
+
+    // Snap to 180 degrees (facing the shelf)
+    new JoystickButton(driverController, TURN_TO_180_BUTTON) //turns directly backwards 
+        .whileTrue(new AlignToAngle(drivetrain, 180.0));
   }
 
   public Command getAutonomousCommand() {
