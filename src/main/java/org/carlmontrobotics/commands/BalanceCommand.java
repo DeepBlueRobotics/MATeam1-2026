@@ -1,6 +1,6 @@
 package org.carlmontrobotics.commands;
 
-import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutoBalanceC.*;
 
 import org.carlmontrobotics.subsystems.Drivetrain;
 
@@ -16,7 +16,7 @@ public class BalanceCommand extends Command {
   public BalanceCommand(Drivetrain drivetrain) {
     this.drivetrain = drivetrain;
     this.balancePID = new PIDController(balancekP,balancekI,balancekD);
-    this.balancePID.setTolerance(2); //within 2 deg
+    this.balancePID.setTolerance(BALANCE_TOLERANCE_DEG); //within 5 deg
     addRequirements(drivetrain);
   }
 

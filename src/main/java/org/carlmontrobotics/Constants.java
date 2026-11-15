@@ -28,20 +28,20 @@ public final class Constants {
         public static final int FR = 2;
         public static final int BR = 3;
 
-        //for pos controllers
-        public static final int X = 0;
-        public static final int Y = 1;
-
         public static final int[] motorIDs = {1, 13, 2, 3}; // FL, BL, FR, BR
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
-        public static double kP = 0.1; //TODO: tune pid. change to final
+        public static double kP = 0.1; //TODO: tune pid. 
         public static double kI = 0.0;
         public static double kD = 0.0;
-        public static double balancekP = 0.1; //TODO: tune pid. change to final
-        public static double balancekI = 0.0;
-        public static double balancekD = 0.0;
+        
+    }
+    public static final class AutoBalanceC{
+        public static final double balancekP = 0.1; //TODO: tune pid.
+        public static final double balancekI = 0.0;
+        public static final double balancekD = 0.0;
+        public static double BALANCE_TOLERANCE_DEG = 5;
     }
     public static final class OI {
         public static final class Driver {
