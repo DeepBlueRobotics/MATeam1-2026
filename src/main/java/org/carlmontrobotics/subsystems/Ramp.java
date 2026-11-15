@@ -4,6 +4,7 @@
 
 package org.carlmontrobotics.subsystems;
 
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import com.revrobotics.RelativeEncoder;
@@ -29,6 +30,7 @@ public class Ramp extends SubsystemBase {
     /* This is how to convert from rotations to degrees */
     rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_PORT, MotorConfig.NEO, config);
     encoder = rampMotor.getEncoder();
+    
   }
   
   public void moveRamp(double speed){
@@ -44,4 +46,13 @@ public class Ramp extends SubsystemBase {
   public void periodic() {
     // This method will be called once per scheduler run
   }
+
+
+  @Override
+  public void initSendable(SendableBuilder builder){
+    super.initSendable(builder);
+    builder.setSmartDashboardType("Ramp");
+
+
+    }
 }
