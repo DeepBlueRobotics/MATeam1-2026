@@ -30,6 +30,7 @@ public class Ramp extends SubsystemBase {
     /* This is how to convert from rotations to degrees */
     rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_PORT, MotorConfig.NEO, config);
     encoder = rampMotor.getEncoder();
+    encoder.setPosition(0);
     
   }
   
@@ -52,6 +53,8 @@ public class Ramp extends SubsystemBase {
   public void initSendable(SendableBuilder builder){
     super.initSendable(builder);
     builder.setSmartDashboardType("Ramp");
+    builder.addDoubleProperty("ramp angle: ", () -> getPosition(),null);
+    builder.addDoubleProperty("velocity: ", () -> getVelocity(), null);
 
 
     }
