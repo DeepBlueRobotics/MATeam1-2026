@@ -27,7 +27,6 @@ public class RobotContainer {
   private final Drivetrain drivetrain = new Drivetrain();
   // public final Outtake outtake = new Outtake();
   public final GenericHID driverController = new GenericHID(OI.Driver.port);
-  public final GenericHID manipulatorController = new GenericHID(OI.Manipulator.port);
 
   public RobotContainer() {
     setDefaultCommands();
@@ -48,6 +47,8 @@ public class RobotContainer {
   private void setBindingsDriver() {
     new JoystickButton(driverController, ZERO_GYRO_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
+    new JoystickButton(driverController, FIELD_ORIENTATION_BUTTON)
+        .onTrue(new InstantCommand(drivetrain::changeFieldOriented, drivetrain));
     new JoystickButton(driverController, BRAKE_BUTTON) //button so that robot doesnt run away during testing auton
         .onTrue(Commands.runOnce(() -> {
             drivetrain.stop();
