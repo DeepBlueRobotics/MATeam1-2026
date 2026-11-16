@@ -96,21 +96,22 @@ public class Drivetrain extends SubsystemBase{
     }
 
     mecanumDrive = new MecanumDrive(
-      this::setFL,  
-      this::setBL,  
-      this::setFR, 
-      this::setBR
+      speed -> setWheelSpeed(FL, speed),
+      speed -> setWheelSpeed(BL, speed),
+      speed -> setWheelSpeed(FR, speed),
+      speed -> setWheelSpeed(BR, speed)
     );
     SmartDashboard.putData(this);
   }
  
   //#region drive method
   public void drive(double forward, double strafe, double rotate) {
-    if (isFieldOriented) {
-      mecanumDrive.driveCartesian(forward, strafe, rotate, Rotation2d.fromDegrees(getHeadingDegrees()));
-    } else {
-      mecanumDrive.driveCartesian(forward, strafe, rotate, new Rotation2d());
-    }
+    mecanumDrive.driveCartesian(
+      forward, 
+      strafe, 
+      rotate, 
+      isFieldOriented ? Rotation2d.fromDegrees(getHeadingDegrees()) 
+                      : new Rotation2d());
   }
   // #endregion
   
@@ -124,33 +125,12 @@ public class Drivetrain extends SubsystemBase{
       .closedLoop.pid(kP, kI, kD);
     return sparkBaseConfig;
   }
-//#region speed setters
-  public void setFL(double setSpeed){
+//#region speed setter
+  private void setWheelSpeed(int wheel, double setSpeed) {
     if (isPID) {
-      pidControllers[FL].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
+      pidControllers[wheel].setSetpoint(setSpeed * MAX_SPEED_MPS, ControlType.kVelocity);
     } else {
-      motors[FL].set(setSpeed);
-    }
-  }
-  public void setBL(double setSpeed){
-    if (isPID) {
-      pidControllers[BL].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
-    } else {
-      motors[BL].set(setSpeed);
-    }
-  }
-  public void setFR(double setSpeed){
-    if (isPID) {
-      pidControllers[FR].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
-    } else {
-      motors[FR].set(setSpeed);
-    }
-  }
-  public void setBR(double setSpeed){
-    if (isPID) {
-      pidControllers[BR].setSetpoint(setSpeed*MAX_SPEED_MPS, ControlType.kVelocity);
-    } else {
-      motors[BR].set(setSpeed);
+      motors[wheel].set(setSpeed);
     }
   }
 //#endregion
@@ -165,13 +145,13 @@ public class Drivetrain extends SubsystemBase{
 
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle(); 
-    System.out.println("Reset gyro heading");
+    System.out.println("Gyro heading was reset");
   }
 
   public void stop() {
     mecanumDrive.stopMotor();
     for (int i = 0; i<motors.length; i++){
-      motors[i].set(0.0);
+      setWheelSpeed(i, 0.0);
     }
   }
 
@@ -201,7 +181,7 @@ public class Drivetrain extends SubsystemBase{
     //gyro
     if (!gyro.isConnected()) {
       if (isFieldOriented) {
-        // isFieldOriented = false; 
+        isFieldOriented = false; 
         if (Timer.getFPGATimestamp() - timeStampLatestGyroError > 5) {
           Elastic.sendNotification(notification.withLevel(Elastic.NotificationLevel.ERROR)
             .withDisplaySeconds(5)
