@@ -14,7 +14,6 @@ import edu.wpi.first.wpilibj.GenericHID;
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 
 public class RobotContainer {
   
@@ -26,13 +25,14 @@ public class RobotContainer {
   }
 
   private void setBindingsDriver() {
-    new Trigger(() -> driverController.getRawAxis(RAMP_BUTTON) > 0.5)
-    .whileTrue(new MoveDumper(dumper));
+    dumper.setDefaultCommand(
+      new MoveDumper(dumper, () -> driverController.getRawAxis(RAMP_TRIGGER) > TRIGGER_TOLERANCE)
+    );
 }
 
   public Command getAutonomousCommand() {
     return Commands.sequence(
-      new MoveDumper(dumper).withTimeout(4) //4sec
+      new MoveDumper(dumper, () -> true).withTimeout(4) // 4sec
     );
   }
 }
