@@ -16,9 +16,13 @@ public final class Constants {
         public static final double VELOCITY_CONVERSION_FACTOR = POSITION_CONVERSION_FACTOR / 60.0;
         public static final double POSITION_TOLERANCE_METERS = 0.05; // 5 cm
         public static final double ROTATION_TOLERANCE_DEGREES = 5; // 5 degrees
+        public static final double allowedProfileError = 0.5;
         
         public static final double MAX_SPEED_MPS = 2;
         public static final double MAX_ANGULAR_SPEED_RPS = 3;
+        public static final double g = 9.81;
+        public static final double mu = 0.5;
+        public static final double MAX_ACCELERATION_MPS2 = mu*g;
 
         public static final int FL = 0;
         public static final int BL = 1;
