@@ -41,7 +41,9 @@ public final class Constants {
         public static final double balancekP = 0.1; //TODO: tune pid.
         public static final double balancekI = 0.0;
         public static final double balancekD = 0.0;
-        public static double BALANCE_TOLERANCE_DEG = 5;
+        public static double BALANCE_TOLERANCE_DEG = 10;
+        public static double CLIMB_SPEED = 0.15;
+        public static final double SPEED_LIMIT = 0.5;
     }
     public static final class OI {
         public static final class Driver {

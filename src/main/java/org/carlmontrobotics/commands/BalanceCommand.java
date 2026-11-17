@@ -16,7 +16,7 @@ public class BalanceCommand extends Command {
   public BalanceCommand(Drivetrain drivetrain) {
     this.drivetrain = drivetrain;
     this.balancePID = new PIDController(balancekP,balancekI,balancekD);
-    this.balancePID.setTolerance(BALANCE_TOLERANCE_DEG); //within 5 deg
+    this.balancePID.setTolerance(BALANCE_TOLERANCE_DEG); //within 10 deg
     addRequirements(drivetrain);
   }
 
@@ -25,27 +25,23 @@ public class BalanceCommand extends Command {
     drivetrain.stop();
     balancePID.reset();
     hasClimbed = false;
-    drivetrain.setIsPID(true);
-    if (drivetrain.getIsFieldOriented()) {
-      drivetrain.changeFieldOriented();
-    }
   }
   
   @Override
   public void execute() {
     double currentPitch = drivetrain.getPitch();
 
-    if (!hasClimbed && Math.abs(currentPitch) > 10.0) {
+    if (!hasClimbed && Math.abs(currentPitch) > BALANCE_TOLERANCE_DEG) {
       hasClimbed = true;
       balancePID.reset();
     }
 
     double forward;
     if (!hasClimbed) {
-      forward = 0.15;
+      forward = CLIMB_SPEED;
     } else {
-      forward = -balancePID.calculate(currentPitch, 0.0);
-      forward = MathUtil.clamp(forward, -0.5, 0.5);
+      forward = balancePID.calculate(currentPitch, 0.0);
+      forward = MathUtil.clamp(forward, -SPEED_LIMIT, SPEED_LIMIT);
       if (balancePID.atSetpoint()) {
         forward = 0.0;
       }
@@ -56,14 +52,11 @@ public class BalanceCommand extends Command {
   @Override
   public void end(boolean interrupted) {
     drivetrain.stop();
-    if (!drivetrain.getIsFieldOriented()) {
-      drivetrain.changeFieldOriented();
-    }
   }
 
   @Override
   public boolean isFinished() {
-    return false;
+    return hasClimbed && balancePID.atSetpoint();
   }
 }
 
