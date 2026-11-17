@@ -122,13 +122,18 @@ public class Drivetrain extends SubsystemBase{
       .velocityConversionFactor(VELOCITY_CONVERSION_FACTOR);
     sparkBaseConfig
       .idleMode(IdleMode.kBrake)
-      .closedLoop.pid(kP, kI, kD);
+      .closedLoop
+        .pid(kP, kI, kD)
+        .maxMotion
+          .cruiseVelocity(MAX_SPEED_MPS)
+          .maxAcceleration(MAX_ACCELERATION_MPS2)
+          .allowedProfileError(allowedProfileError);
     return sparkBaseConfig;
   }
 //#region speed setter
   private void setWheelSpeed(int wheel, double setSpeed) {
     if (isPID) {
-      pidControllers[wheel].setSetpoint(setSpeed * MAX_SPEED_MPS, ControlType.kVelocity);
+      pidControllers[wheel].setSetpoint(setSpeed * MAX_SPEED_MPS, ControlType.kMAXMotionVelocityControl);
     } else {
       motors[wheel].set(setSpeed);
     }
