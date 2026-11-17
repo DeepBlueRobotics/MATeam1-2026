@@ -11,10 +11,15 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 public class AlignToAngle extends Command {
 
-  private Drivetrain drivetrain;
+  private final Drivetrain drivetrain;
   private final PIDController turnPID;
   private final double targetAngle;
   
+  /**
+    * @param drivetrain drivetrain subsystem
+    * @param targetAngle the angle you want the robot to align to
+    */
+
   public AlignToAngle(Drivetrain drivetrain, double targetAngle) {
     this.drivetrain = drivetrain;
     this.targetAngle = targetAngle;
@@ -32,7 +37,11 @@ public class AlignToAngle extends Command {
   
   @Override
   public void execute() {
-    double rotateSpeed = MathUtil.clamp(turnPID.calculate(drivetrain.getHeadingDegrees(), targetAngle), -AUTON_ALIGN_PERCENTAGE, AUTON_ALIGN_PERCENTAGE);
+    double rotateSpeed = MathUtil.clamp(
+      turnPID.calculate(
+        drivetrain.getHeadingDegrees(), 
+        targetAngle), 
+        -AUTON_ALIGN_PERCENTAGE, AUTON_ALIGN_PERCENTAGE);
     drivetrain.drive(0.0, 0.0, rotateSpeed);
   }
 
@@ -44,7 +53,7 @@ public class AlignToAngle extends Command {
   @Override
   public boolean isFinished() {
     return turnPID.atSetpoint(); //stops turning when at angle
-}
+  }
 }
 
  

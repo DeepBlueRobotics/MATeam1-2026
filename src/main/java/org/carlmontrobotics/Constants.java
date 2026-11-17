@@ -28,32 +28,33 @@ public final class Constants {
         public static final int[] motorIDs = {1, 13, 2, 3}; // FL, BL, FR, BR
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
-
+        
         public static double kP = 0.1; //TODO: tune pid. change to final
         public static double kI = 0.0;
         public static double kD = 0.0;
     }
-    public static final class AutonC{
-        public static final double turnkP = 0.1; //TODO: tune pid. change to final
+
+    public static final class AutonC {
+        //pid for AlignToAngle command
+        public static final double turnkP = 0.01; //TODO: tune pid. change to final
         public static final double turnkI = 0.0;
         public static final double turnkD = 0.0;
         public static final double AUTON_DRIVE_PERCENTAGE = 0.2; 
         public static final double AUTON_ALIGN_PERCENTAGE = 0.3; 
-        public static final double AUTON_DRIVE_TIME = 3.0; //seconds
-        }
+    }
+
     public static final class OI {
-        public static final class Driver {
-            //may change
+            public static final class Driver{
+            //port
             public static final int port = 0;
+            //buttons
             public static final int ZERO_GYRO_BUTTON = Button.kRightBumper.value;
             public static final int SLOW_MODE_BUTTON = Button.kLeftBumper.value;
             public static final Axis RAMP_BUTTON = Axis.kRightTrigger;
             public static final int BRAKE_BUTTON = Button.kB.value;
-
-        }
-        public static final class Manipulator {
-            public static final int port = 1;
+            //deadband
             public static final double DEAD_BAND_VALUE = 0.05;
         }
     }
 }
+

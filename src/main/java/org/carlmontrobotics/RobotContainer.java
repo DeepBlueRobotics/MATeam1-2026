@@ -34,16 +34,16 @@ public class RobotContainer {
       .whileTrue(new AlignToAngle(drivetrain, 0.0)); //forwards
 
     new POVButton(driverController, 90) //turns directly right 
-      .whileTrue(new AlignToAngle(drivetrain, 180.0));
+      .whileTrue(new AlignToAngle(drivetrain, 90.0));
 
     new POVButton(driverController, 180) //turns directly right 
       .whileTrue(new AlignToAngle(drivetrain, 180.0));
 
     new POVButton(driverController, 270) //turns directly right 
-      .whileTrue(new AlignToAngle(drivetrain, 180.0));
+      .whileTrue(new AlignToAngle(drivetrain, -90.0));
   }
 
   public Command getAutonomousCommand() {
-    return new AutonDrive(drivetrain);
+    return new AutonDrive(drivetrain, 1, 1.0);
   }
 }
