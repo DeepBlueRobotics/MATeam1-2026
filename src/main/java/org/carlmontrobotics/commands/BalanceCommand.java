@@ -40,7 +40,7 @@ public class BalanceCommand extends Command {
     if (!hasClimbed) {
       forward = CLIMB_SPEED;
     } else {
-      forward = balancePID.calculate(currentPitch, 0.0);
+      forward = -balancePID.calculate(currentPitch, 0.0);
       forward = MathUtil.clamp(forward, -SPEED_LIMIT, SPEED_LIMIT);
       if (balancePID.atSetpoint()) {
         forward = 0.0;
