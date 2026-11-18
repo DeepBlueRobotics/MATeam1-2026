@@ -5,6 +5,7 @@ import static org.carlmontrobotics.Constants.AutoBalanceC.*;
 import org.carlmontrobotics.subsystems.Drivetrain;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
 
@@ -13,6 +14,7 @@ public class BalanceCommand extends Command {
     private final int direction;
     private final PIDController balancePID;
     private boolean hasClimbed;
+    private final Timer timer = new Timer();
   
   public BalanceCommand(Drivetrain drivetrain, int direction) {
     this.drivetrain = drivetrain;
@@ -27,13 +29,14 @@ public class BalanceCommand extends Command {
     drivetrain.stop();
     balancePID.reset();
     hasClimbed = false;
+    timer.restart();
   }
   
   @Override
   public void execute() {
     double currentPitch = drivetrain.getPitch();
 
-    if (!hasClimbed && Math.abs(currentPitch) > BALANCE_TOLERANCE_DEG) {
+    if (!hasClimbed && timer.hasElapsed(2)) {
       hasClimbed = true;
       balancePID.reset();
     }

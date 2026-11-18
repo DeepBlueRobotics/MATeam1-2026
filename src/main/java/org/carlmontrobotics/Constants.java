@@ -54,7 +54,7 @@ public final class Constants {
         public static final double balancekP = 0.3;
         public static final double balancekI = 0.0;
         public static final double balancekD = 0.0;
-        public static final double BALANCE_TOLERANCE_DEG = 8;
+        public static final double BALANCE_TOLERANCE_DEG = 3;
         public static final double CLIMB_SPEED = 0.2;
         public static final double SPEED_LIMIT = 0.5;
     }
