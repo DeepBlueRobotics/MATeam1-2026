@@ -29,7 +29,7 @@ public class Ramp extends SubsystemBase {
     config.softLimit.reverseSoftLimitEnabled(true);
     config.encoder.velocityConversionFactor(RampC.VELOCITY_CONVERSION_FACTOR);
     /* This is how to convert from rotations to degrees */
-    rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_PORT, RampC.RAMP_MOTOR_TYPE, config);
+    rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_MOTOR_ID, RampC.RAMP_MOTOR_TYPE, config);
     encoder = rampMotor.getEncoder();
     encoder.setPosition(0);
     

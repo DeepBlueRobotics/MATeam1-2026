@@ -26,7 +26,7 @@ public final class Constants {
         }
 
         public static final class RampC {
-            public static final int RAMP_PORT = 20;
+            public static final int RAMP_MOTOR_ID = 20;
             public static final double RAMP_FORWARD_SPEED = 0.1;
             public static final double RAMP_BACKWARD_SPEED = -0.2;
             // The speed is higher because there are no cubes when the ramp is resetting.
