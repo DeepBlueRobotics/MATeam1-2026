@@ -33,7 +33,7 @@ public final class Constants {
         public static final int X = 0;
         public static final int Y = 1;
 
-        public static final int[] motorIDs = {1, 13, 2, 3}; // FL, BL, FR, BR
+        public static final int[] motorIDs = {13, 2, 1, 3}; // FL, BL, FR, BR
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
