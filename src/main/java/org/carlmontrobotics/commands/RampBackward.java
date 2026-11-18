@@ -16,7 +16,7 @@ public class RampBackward extends Command {
   public RampBackward(Ramp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.ramp = ramp;
-    this.addRequirements(this.ramp);
+    this.addRequirements(ramp);
   }
 
   // Called when the command is initially scheduled.

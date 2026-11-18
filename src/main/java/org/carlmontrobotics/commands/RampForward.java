@@ -16,22 +16,19 @@ public class RampForward extends Command {
   public RampForward(Ramp ramp) {
     // Use addRequirements() here to declare subsystem dependencies.
     this.ramp = ramp;
-    this.addRequirements(this.ramp);
+    this.addRequirements(ramp);
   }
 
-  // Called when the command is initially scheduled.
   @Override
   public void initialize() {
     
   }
 
-  // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
     ramp.moveRamp(RampC.RAMP_FORWARD_SPEED);
   }
 
-  // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
     ramp.moveRamp(0);

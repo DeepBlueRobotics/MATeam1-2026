@@ -12,7 +12,6 @@ import com.revrobotics.spark.SparkBase;
 
 import org.carlmontrobotics.subsystems.Ramp;
 import org.carlmontrobotics.Constants.OI.RampC;
-import org.carlmontrobotics.lib199.MotorConfig;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
 
 import com.revrobotics.spark.config.SparkBaseConfig;
@@ -23,12 +22,14 @@ public class Ramp extends SubsystemBase {
   SparkBaseConfig config;
   RelativeEncoder encoder;
   public Ramp() {
-    SparkBaseConfig config = MotorControllerFactory.sparkConfig(MotorConfig.NEO);
+    SparkBaseConfig config = MotorControllerFactory.sparkConfig(RampC.RAMP_MOTOR_TYPE);
     config.encoder.positionConversionFactor(RampC.POSITION_CONVERSION_FACTOR);
     config.inverted(RampC.RAMP_INVERTED);
+    config.softLimit.reverseSoftLimit(10);
+    config.softLimit.reverseSoftLimitEnabled(true);
     config.encoder.velocityConversionFactor(RampC.VELOCITY_CONVERSION_FACTOR);
     /* This is how to convert from rotations to degrees */
-    rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_PORT, MotorConfig.NEO, config);
+    rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_PORT, RampC.RAMP_MOTOR_TYPE, config);
     encoder = rampMotor.getEncoder();
     encoder.setPosition(0);
     

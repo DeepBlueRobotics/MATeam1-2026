@@ -11,6 +11,7 @@ import org.carlmontrobotics.commands.*;
 import java.util.function.DoubleSupplier;
 
 import org.carlmontrobotics.Constants.OI;
+import org.carlmontrobotics.Constants.OI.RampC;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -61,8 +62,7 @@ public class RobotContainer {
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampForward()).onFalse(new StopRamp());
     // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampBackward()).onFalse(new StopRamp());
     // /** 
-    new JoystickButton(manipulatorController, Button.kLeftBumper.value).whileTrue(new RampForward(ramp));
-    new JoystickButton(manipulatorController, Button.kRightBumper.value).whileTrue(new RampBackward(ramp));
+    new JoystickButton(manipulatorController, RampC.RAMP_BUTTON).whileTrue(new RampForward(ramp)).whileFalse(new RampBackward(ramp));
   }
     
   public Command getAutonomousCommand() {

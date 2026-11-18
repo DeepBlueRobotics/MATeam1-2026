@@ -4,6 +4,10 @@
 
 package org.carlmontrobotics;
 
+import org.carlmontrobotics.lib199.MotorConfig;
+
+import edu.wpi.first.wpilibj.XboxController.Button;
+
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide numerical or boolean
  * constants. This class should not be used for any other purpose. All constants should be declared
@@ -27,9 +31,14 @@ public final class Constants {
             public static final double RAMP_BACKWARD_SPEED = -0.2;
             // The speed is higher because there are no cubes when the ramp is resetting.
             public static final boolean RAMP_INVERTED = true;
+
+            public static final int GEAR_RATIO = 20;
             // WILL CHANGE LATER IF NECESSARY
-            public static final int POSITION_CONVERSION_FACTOR = 360;
-            public static final int VELOCITY_CONVERSION_FACTOR = 6;
+            public static final int POSITION_CONVERSION_FACTOR = 360 / GEAR_RATIO;
+            public static final double VELOCITY_CONVERSION_FACTOR = 6.0 / GEAR_RATIO;
+
+            public static final MotorConfig RAMP_MOTOR_TYPE = MotorConfig.NEO_2;
+            public static final int RAMP_BUTTON = Button.kLeftBumper.value;
         }
     }
 }
