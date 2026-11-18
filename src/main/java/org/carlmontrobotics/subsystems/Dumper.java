@@ -1,11 +1,12 @@
 package org.carlmontrobotics.subsystems;
 
+import edu.wpi.first.util.sendable.SendableBuilder;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import com.revrobotics.spark.SparkBase;
 import com.revrobotics.spark.config.SparkBaseConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.RelativeEncoder;
-
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import org.carlmontrobotics.subsystems.Dumper;
 import static org.carlmontrobotics.Constants.OI.DumperC.*;
 import org.carlmontrobotics.lib199.MotorControllerFactory;
@@ -21,13 +22,14 @@ public class Dumper extends SubsystemBase {
       .idleMode(IdleMode.kBrake)
       .encoder.positionConversionFactor(360.0 / DUMPER_GEAR_RATIO);
     config.softLimit
-      .forwardSoftLimit(MAX_ANGLE_DEG)
+      .forwardSoftLimit(MAX_ANGLE_DEG-RAMP_ROTATION_TOLERANCE_DEG)
       .forwardSoftLimitEnabled(true)
-      .reverseSoftLimit(MIN_ANGLE_DEG)
+      .reverseSoftLimit(MIN_ANGLE_DEG+RAMP_ROTATION_TOLERANCE_DEG)
       .reverseSoftLimitEnabled(true);
     dumperMotor = MotorControllerFactory.createSpark(DUMPER_MOTOR_ID, DUMPER_MOTOR_TYPE, config);
     encoder = dumperMotor.getEncoder();
     encoder.setPosition(MIN_ANGLE_DEG);
+    SmartDashboard.putData(this);
   }
   
   public void move(double speed){
@@ -44,6 +46,14 @@ public class Dumper extends SubsystemBase {
   @Override
   public void periodic() {
   }
-  //TODO: add 
+
+  //#region sendables
+  @Override
+  public void initSendable(SendableBuilder builder){
+    super.initSendable(builder);
+    builder.addDoubleProperty("Encoder Position", () -> encoder.getPosition(), null);
+  }
+  //#endregion
+
 }
 

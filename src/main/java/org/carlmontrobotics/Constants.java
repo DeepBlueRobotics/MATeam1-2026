@@ -19,6 +19,7 @@ public final class Constants {
             public static final int DUMPER_MOTOR_ID = 20;
             public static final int RAMP_TRIGGER = XboxController.Axis.kRightTrigger.value;
             public static final double TRIGGER_TOLERANCE = 0.5;
+            public static final double RAMP_ROTATION_TOLERANCE_DEG = 5.0;
         }
     }
 }
