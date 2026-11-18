@@ -25,8 +25,10 @@ public class Ramp extends SubsystemBase {
     SparkBaseConfig config = MotorControllerFactory.sparkConfig(RampC.RAMP_MOTOR_TYPE);
     config.encoder.positionConversionFactor(RampC.POSITION_CONVERSION_FACTOR);
     config.inverted(RampC.RAMP_INVERTED);
-    config.softLimit.reverseSoftLimit(10);
+    config.softLimit.reverseSoftLimit(RampC.REVERSE_MAX_RAMP_ANGLE);
     config.softLimit.reverseSoftLimitEnabled(true);
+    config.softLimit.forwardSoftLimit(RampC.FORWARD_MAX_RAMP_ANGLE);
+    config.softLimit.forwardSoftLimitEnabled(true);
     config.encoder.velocityConversionFactor(RampC.VELOCITY_CONVERSION_FACTOR);
     /* This is how to convert from rotations to degrees */
     rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_MOTOR_ID, RampC.RAMP_MOTOR_TYPE, config);
