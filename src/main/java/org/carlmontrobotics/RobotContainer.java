@@ -32,7 +32,8 @@ public class RobotContainer {
 
   public Command getAutonomousCommand() {
     return Commands.sequence(
-      new MoveDumper(dumper, () -> true).withTimeout(4) // 4sec
+      new MoveDumper(dumper, () -> true).withTimeout(4), // 4sec
+      new MoveDumper(dumper, () -> false).withTimeout(2) // Lower 2sec
     );
   }
 }

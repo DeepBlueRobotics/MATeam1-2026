@@ -22,9 +22,9 @@ public class Dumper extends SubsystemBase {
       .idleMode(IdleMode.kBrake)
       .encoder.positionConversionFactor(360.0 / DUMPER_GEAR_RATIO);
     config.softLimit
-      .forwardSoftLimit(MAX_ANGLE_DEG-RAMP_ROTATION_TOLERANCE_DEG)
+      .forwardSoftLimit(MAX_ANGLE_DEG)
       .forwardSoftLimitEnabled(true)
-      .reverseSoftLimit(MIN_ANGLE_DEG+RAMP_ROTATION_TOLERANCE_DEG)
+      .reverseSoftLimit(MIN_ANGLE_DEG)
       .reverseSoftLimitEnabled(true);
     dumperMotor = MotorControllerFactory.createSpark(DUMPER_MOTOR_ID, DUMPER_MOTOR_TYPE, config);
     encoder = dumperMotor.getEncoder();
