@@ -31,7 +31,7 @@ public class RampBackward extends Command {
   // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
-    ramp.moveRamp(0);
+    // ramp.moveRamp(0);
   }
 
   // Returns true when the command should end.
