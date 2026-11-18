@@ -125,7 +125,6 @@ public class Drivetrain extends SubsystemBase{
       .closedLoop
         .pid(kP, kI, kD)
         .maxMotion
-          .cruiseVelocity(MAX_SPEED_MPS)
           .maxAcceleration(MAX_ACCELERATION_MPS2)
           .allowedProfileError(allowedProfileError);
     return sparkBaseConfig;
