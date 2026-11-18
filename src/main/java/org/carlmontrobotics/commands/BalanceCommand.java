@@ -10,11 +10,13 @@ import edu.wpi.first.math.controller.PIDController;
 
 public class BalanceCommand extends Command {
     private final Drivetrain drivetrain;
+    private final int direction;
     private final PIDController balancePID;
     private boolean hasClimbed;
   
-  public BalanceCommand(Drivetrain drivetrain) {
+  public BalanceCommand(Drivetrain drivetrain, int direction) {
     this.drivetrain = drivetrain;
+    this.direction = direction;
     this.balancePID = new PIDController(balancekP,balancekI,balancekD);
     this.balancePID.setTolerance(BALANCE_TOLERANCE_DEG); //within 10 deg
     addRequirements(drivetrain);
@@ -35,10 +37,9 @@ public class BalanceCommand extends Command {
       hasClimbed = true;
       balancePID.reset();
     }
-
     double forward;
     if (!hasClimbed) {
-      forward = CLIMB_SPEED;
+      forward = direction*CLIMB_SPEED;
     } else {
       forward = -balancePID.calculate(currentPitch, 0.0);
       forward = MathUtil.clamp(forward, -SPEED_LIMIT, SPEED_LIMIT);
@@ -47,6 +48,24 @@ public class BalanceCommand extends Command {
       }
     }
     drivetrain.drive(forward, 0.0, 0.0);
+    /*
+     * 
+    double pitchVelocity = drivetrain.getPitchVelocity();
+    drivetrain.drive(CLIMB_SPEED, 0.0, 0.0); //drive onto ramp
+    
+    if (Math.abs(pitchVelocity) > 10.0) {
+        drivetrain.stop(); //when ramp tilts too fast
+    } 
+    else if (currentPitch > BALANCE_TOLERANCE_DEG) {
+        drivetrain.drive(0.12, 0.0, 0.0);
+    } 
+    else if (currentPitch < -BALANCE_TOLERANCE_DEG) {
+        drivetrain.drive(-0.1, 0.0, 0.0);
+    } 
+    else {
+        drivetrain.stop();
+    }
+     */
   }
 
   @Override
