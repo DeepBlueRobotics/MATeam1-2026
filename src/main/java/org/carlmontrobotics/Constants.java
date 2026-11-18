@@ -41,7 +41,7 @@ public final class Constants {
             public static final int RAMP_BUTTON = Button.kLeftBumper.value;
 
             public static final int REVERSE_MAX_RAMP_ANGLE = 10;
-            public static final int FORWARD_MAX_RAMP_ANGLE = 100;
+            public static final int FORWARD_MAX_RAMP_ANGLE = 90;
         }
     }
 }
