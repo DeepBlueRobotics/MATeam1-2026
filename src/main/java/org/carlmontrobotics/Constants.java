@@ -30,7 +30,7 @@ public final class Constants {
             public static final double RAMP_FORWARD_SPEED = 0.1;
             public static final double RAMP_BACKWARD_SPEED = -0.2;
             // The speed is higher because there are no cubes when the ramp is resetting.
-            public static final boolean RAMP_INVERTED = true;
+            public static final boolean RAMP_INVERTED = false;
 
             public static final int GEAR_RATIO = 20;
             // WILL CHANGE LATER IF NECESSARY
