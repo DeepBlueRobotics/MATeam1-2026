@@ -38,7 +38,7 @@ public final class Constants {
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
-        public static double kP = 0.1; //TODO: tune pid. change to final
+        public static double kP = 0.02; //TODO: tune pid. change to final
         public static double kI = 0.0;
         public static double kD = 0.0;
     

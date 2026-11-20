@@ -15,7 +15,6 @@ import edu.wpi.first.math.MathUtil;
 
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 
@@ -30,7 +29,6 @@ public class RobotContainer {
   public RobotContainer() {
     setDefaultCommands();
     setBindingsDriver();
-    setBindingsManipulator();
   }
 
   private void setDefaultCommands() {
@@ -49,8 +47,6 @@ public class RobotContainer {
     new JoystickButton(driverController, FIELD_ORIENTATION_BUTTON)
         .onTrue(new InstantCommand(drivetrain::changeFieldOriented, drivetrain));
   }
-
-  private void setBindingsManipulator() {}
 
   public Command getAutonomousCommand() {
     return Commands.print("No autonomous command configured");
