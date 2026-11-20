@@ -5,7 +5,6 @@ import org.carlmontrobotics.subsystems.Drivetrain;
 import org.carlmontrobotics.commands.*;
 import org.carlmontrobotics.Constants.OI;
 import static org.carlmontrobotics.Constants.OI.Driver.*;
-import static org.carlmontrobotics.Constants.OI.Manipulator.*;
 
 //controllers
 import edu.wpi.first.wpilibj.GenericHID;
@@ -45,15 +44,10 @@ public class RobotContainer {
   }
 
   private void setBindingsDriver() {
-    new JoystickButton(driverController, ZERO_GYRO_BUTTON)
+    new JoystickButton(driverController, ZERO_HEADING_BUTTON)
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
     new JoystickButton(driverController, FIELD_ORIENTATION_BUTTON)
         .onTrue(new InstantCommand(drivetrain::changeFieldOriented, drivetrain));
-    new JoystickButton(driverController, BRAKE_BUTTON) //button so that robot doesnt run away during testing auton
-        .onTrue(Commands.runOnce(() -> {
-            drivetrain.stop();
-            CommandScheduler.getInstance().cancelAll();
-        }, drivetrain));
   }
 
   private void setBindingsManipulator() {}

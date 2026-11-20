@@ -19,7 +19,7 @@ public final class Constants {
         public static final double mu = 0.5; // static friction coefficient
         public static final double g = 9.81;
         public static final double MAX_ACCELERATION_MPS2 = mu * g; // max acc = mu * 9.81 m/s^2
-        public static final double allowedProfileError = 0.1;
+        public static final double ALLOWED_PROFILE_ERROR = 0.1;
         
         public static final double MAX_SPEED_MPS = 2;
         public static final double MAX_ANGULAR_SPEED_RPS = 3;
@@ -34,6 +34,7 @@ public final class Constants {
         public static final int Y = 1;
 
         public static final int[] motorIDs = {13, 2, 1, 3}; // FL, BL, FR, BR
+        public static final boolean[] MOTOR_INVERTED = {true, true, false, false}; // FL, BL, FR, BR
         
         public static final MotorConfig DT_MOTOR_TYPE = MotorConfig.NEO;
 
@@ -46,14 +47,11 @@ public final class Constants {
         public static final class Driver {
             //may change
             public static final int port = 0;
-            public static final int ZERO_GYRO_BUTTON = Button.kRightBumper.value;
+            public static final int ZERO_HEADING_BUTTON = Button.kRightBumper.value;
             public static final int SLOW_MODE_BUTTON = Button.kLeftBumper.value;
             public static final int FIELD_ORIENTATION_BUTTON = Button.kY.value;
             public static final Axis RAMP_BUTTON = Axis.kRightTrigger;
             public static final int BRAKE_BUTTON = Button.kB.value;
-        }
-        public static final class Manipulator {
-            public static final int port = 1;
             public static final double DEAD_BAND_VALUE = 0.05;
         }
     }
