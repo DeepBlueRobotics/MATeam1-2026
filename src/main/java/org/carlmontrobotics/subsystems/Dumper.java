@@ -20,6 +20,7 @@ public class Dumper extends SubsystemBase {
     config = MotorControllerFactory.sparkConfig(DUMPER_MOTOR_TYPE);
     config
       .idleMode(IdleMode.kBrake)
+      .smartCurrentLimit(20)
       .encoder.positionConversionFactor(360.0 / DUMPER_GEAR_RATIO);
     config.softLimit
       .forwardSoftLimit(MAX_ANGLE_DEG)
@@ -51,7 +52,8 @@ public class Dumper extends SubsystemBase {
   @Override
   public void initSendable(SendableBuilder builder){
     super.initSendable(builder);
-    builder.addDoubleProperty("Encoder Position", () -> encoder.getPosition(), null);
+    builder.addDoubleProperty("Encoder Position", () -> encoder.getPosition(), (double v) -> encoder.setPosition(v));
+    builder.addBooleanProperty("Reset Encoder", null, (boolean v) -> encoder.setPosition(MIN_ANGLE_DEG));
   }
   //#endregion
 
