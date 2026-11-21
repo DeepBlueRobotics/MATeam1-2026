@@ -34,7 +34,6 @@ public class Ramp extends SubsystemBase {
     rampMotor = MotorControllerFactory.createSpark(RampC.RAMP_MOTOR_ID, RampC.RAMP_MOTOR_TYPE, config);
     encoder = rampMotor.getEncoder();
     encoder.setPosition(0);
-    
   }
   
   public void moveRamp(double speed){

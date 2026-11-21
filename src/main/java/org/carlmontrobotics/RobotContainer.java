@@ -20,7 +20,6 @@ import edu.wpi.first.wpilibj.XboxController.Axis;
 //commands
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj.XboxController.Button;
 
 //control bindings
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
@@ -41,7 +40,6 @@ public class RobotContainer {
 
     setDefaultCommands();
     setBindingsDriver();
-    setBindingsManipulator();
   }
 
   private void setDefaultCommands() {
@@ -56,12 +54,6 @@ public class RobotContainer {
     
   }
   private void setBindingsDriver() {
-    
-  }
-  private void setBindingsManipulator() {
-    // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampForward()).onFalse(new StopRamp());
-    // new JoystickButton(manipulatorController, Button.kLeftBumper.value).onTrue(new RampBackward()).onFalse(new StopRamp());
-    // /** 
     new JoystickButton(manipulatorController, RampC.RAMP_BUTTON).whileTrue(new RampForward(ramp)).whileFalse(new RampBackward(ramp));
   }
     
