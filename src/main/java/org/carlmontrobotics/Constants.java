@@ -45,6 +45,7 @@ public final class Constants {
         public static final double turnkD = 0.0;
         public static final double AUTON_DRIVE_PERCENTAGE = 0.2; 
         public static final double AUTON_ALIGN_PERCENTAGE = 0.3; 
+        public static final double RAMP_TILT_THRESHOLD = 8;
     }
 
     public static final class OI {

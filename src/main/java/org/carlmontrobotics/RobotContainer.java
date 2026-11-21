@@ -30,23 +30,18 @@ public class RobotContainer {
   }
 
   private void setBindingsDriver() {
-    new JoystickButton(driverController, BRAKE_BUTTON) //button so that robot doesnt run away during testing auton
-      .onTrue(Commands.runOnce(() -> {
-            drivetrain.stop();
-            CommandScheduler.getInstance().cancelAll();
-        }, drivetrain));
-      
+    
     new POVButton(driverController, 0)
-      .whileTrue(new AlignToAngle(drivetrain, 0.0)); //forwards
+      .onTrue(new AlignToAngle(drivetrain, 0.0)); //forwards
 
     new POVButton(driverController, 90) //turns directly right 
-      .whileTrue(new AlignToAngle(drivetrain, 90.0));
+      .onTrue(new AlignToAngle(drivetrain, 90.0));
 
     new POVButton(driverController, 180) //turns directly backwards 
-      .whileTrue(new AlignToAngle(drivetrain, 180.0));
+      .onTrue(new AlignToAngle(drivetrain, 180.0));
 
     new POVButton(driverController, 270) //turns directly left 
-      .whileTrue(new AlignToAngle(drivetrain, -90.0));
+      .onTrue(new AlignToAngle(drivetrain, -90.0));
   }
 
   public Command getAutonomousCommand() {
@@ -54,6 +49,16 @@ public class RobotContainer {
   }
 
   private void registerCustomAutos(){
-    autoChooser.addOption("Drive forward", new AutonDrive(drivetrain, 1, 1.0));
+    autoChooser.addOption("Drive forward 1sec", new AutonDrive(drivetrain, 1, 1.0));
+    autoChooser.addOption("Drive forward 1.5sec", new AutonDrive(drivetrain, 1, 1.0));
+    autoChooser.addOption("Drive forward 2sec", new AutonDrive(drivetrain, 1, 1.0));
+    autoChooser.addOption("Drive backward 1sec", new AutonDrive(drivetrain, -1, 1.0));
+    autoChooser.addOption("Drive backward 1.5sec", new AutonDrive(drivetrain, -1, 1.0));
+    autoChooser.addOption("Drive backward 2sec", new AutonDrive(drivetrain, -1, 1.0));
+    autoChooser.addOption("Drive until edge of balance beam", 
+      new AutonDriveUntilTilt(drivetrain, -1, 3.0) // drive backward until ramp tilt, max 3s
+      //.andThen(new AutoBalance(drivetrain));
+    );
+    
   }
 }

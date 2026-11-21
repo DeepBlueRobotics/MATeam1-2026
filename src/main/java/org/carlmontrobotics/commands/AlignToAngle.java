@@ -6,7 +6,7 @@ import static org.carlmontrobotics.Constants.AutonC.*;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
-
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class AlignToAngle extends Command {
@@ -14,6 +14,8 @@ public class AlignToAngle extends Command {
   private final Drivetrain drivetrain;
   private final PIDController turnPID;
   private final double targetAngle;
+  private final Timer timeoutTimer = new Timer();
+  private static final double TIMEOUT_SECONDS = 2.0;
   
   /**
     * @param drivetrain drivetrain subsystem
@@ -32,6 +34,7 @@ public class AlignToAngle extends Command {
 
   @Override
   public void initialize() {
+    
     turnPID.reset();
   }
   
@@ -52,7 +55,7 @@ public class AlignToAngle extends Command {
 
   @Override
   public boolean isFinished() {
-    return turnPID.atSetpoint(); //stops turning when at angle
+    return turnPID.atSetpoint() || timeoutTimer.hasElapsed(TIMEOUT_SECONDS); //stops turning when at angle
   }
 }
 

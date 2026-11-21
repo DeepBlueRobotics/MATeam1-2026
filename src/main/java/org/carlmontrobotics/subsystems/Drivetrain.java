@@ -175,6 +175,10 @@ public class Drivetrain extends SubsystemBase{
     return gyro.getPitch(); // deg
   }
 
+  public double getRoll() {
+    return gyro.getRoll(); // deg
+  }
+
   public double getPitchVelocity() {
     return gyro.getRawGyroX(); // deg/sec
   }
