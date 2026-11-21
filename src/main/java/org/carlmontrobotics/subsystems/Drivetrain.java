@@ -44,6 +44,7 @@ public class Drivetrain extends SubsystemBase{
     private SparkBaseConfig sparkBaseConfig;
 
     private boolean isFieldOriented = true;
+    private boolean isGyroHeadingInverted = true;
     private boolean isPID = false;
     private double gyroOffset;
     private double timeStampLatestGyroError = 0.0;
@@ -161,10 +162,10 @@ public class Drivetrain extends SubsystemBase{
   }
 
   public double getHeadingDegrees() {
-    double gyroAngle = gyro.getAngle();
-      gyroAngle -= gyroOffset;
-    return Math.IEEEremainder(-gyroAngle, 360);
-  }
+    double gyroAngle = gyro.getAngle() - gyroOffset;
+    double gyroSign = isGyroHeadingInverted ? -1.0 : 1.0;
+    return Math.IEEEremainder(gyroSign * gyroAngle, 360);
+}
 
   public double getPitch() {
     return gyro.getPitch(); // deg
@@ -215,7 +216,7 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
     builder.addBooleanProperty("Gyro/Connected", gyro::isConnected, null);
     builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
-    
+    builder.addBooleanProperty("Gyro/Is Heading Inverted",() -> isGyroHeadingInverted,(value) -> isGyroHeadingInverted = value);
     // PID
     builder.addDoubleProperty("PID/kP Value",() -> kP, (value) -> kP = value);
     builder.addDoubleProperty("PID/kI Value",() -> kI, (value) -> kI = value);
