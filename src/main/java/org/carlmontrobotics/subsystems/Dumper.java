@@ -53,7 +53,7 @@ public class Dumper extends SubsystemBase {
   public void initSendable(SendableBuilder builder){
     super.initSendable(builder);
     builder.addDoubleProperty("Encoder Position", () -> encoder.getPosition(), (double v) -> encoder.setPosition(v));
-    builder.addBooleanProperty("Reset Encoder", null, (boolean v) -> encoder.setPosition(MIN_ANGLE_DEG));
+    builder.addBooleanProperty("Reset Encoder", null, (boolean v) -> encoder.setPosition(0));
   }
   //#endregion
 
