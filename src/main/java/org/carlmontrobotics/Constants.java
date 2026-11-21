@@ -51,12 +51,14 @@ public final class Constants {
         public static final double turnkD = 0.0; 
     }
     public static final class AutoBalanceC {
-        public static final double balancekP = 0.3;
-        public static final double balancekI = 0.0;
-        public static final double balancekD = 0.0;
-        public static final double BALANCE_TOLERANCE_DEG = 3;
-        public static final double CLIMB_SPEED = 0.2;
-        public static final double SPEED_LIMIT = 0.5;
+        public static double balancekP = 0.015;;
+        public static double balancekI = 0.0;
+        public static double balancekD = 0.0;
+        public static double BALANCE_TOLERANCE_DEG = 5;
+        public static double BALANCE_TIME = 2;
+        public static double CLIMB_SPEED = 0.2;
+        public static double CLIMB_TIME = 1.5;
+        public static double SPEED_LIMIT = 0.25;
     }
     public static final class OI {
         public static final class Driver {

@@ -8,6 +8,8 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.filter.Debouncer.DebounceType;
 
 public class BalanceCommand extends Command {
     private final Drivetrain drivetrain;
@@ -15,6 +17,7 @@ public class BalanceCommand extends Command {
     private final PIDController balancePID;
     private boolean hasClimbed;
     private final Timer timer = new Timer();
+    private Debouncer balanceDebouncer;
   
   public BalanceCommand(Drivetrain drivetrain, int direction) {
     this.drivetrain = drivetrain;
@@ -26,17 +29,20 @@ public class BalanceCommand extends Command {
 
   @Override
   public void initialize() {
+    drivetrain.setIsFieldOriented(false);
     drivetrain.stop();
+    balancePID.setPID(balancekP, balancekI, balancekD);
     balancePID.reset();
     hasClimbed = false;
     timer.restart();
+    balanceDebouncer = new Debouncer(BALANCE_TIME, DebounceType.kRising);
   }
   
   @Override
   public void execute() {
     double currentPitch = drivetrain.getPitch();
 
-    if (!hasClimbed && timer.hasElapsed(2)) {
+    if (!hasClimbed && timer.hasElapsed(CLIMB_TIME)) {
       hasClimbed = true;
       balancePID.reset();
     }
@@ -73,12 +79,13 @@ public class BalanceCommand extends Command {
 
   @Override
   public void end(boolean interrupted) {
+    drivetrain.setIsFieldOriented(true);
     drivetrain.stop();
   }
 
   @Override
   public boolean isFinished() {
-    return hasClimbed && balancePID.atSetpoint();
+    return balanceDebouncer.calculate(hasClimbed && balancePID.atSetpoint());
   }
 }
 

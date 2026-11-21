@@ -1,6 +1,9 @@
 package org.carlmontrobotics.subsystems;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutoBalanceC.*;
+import com.revrobotics.PersistMode;
+import com.revrobotics.ResetMode;
 
 // math
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -125,6 +128,15 @@ public class Drivetrain extends SubsystemBase{
       .closedLoop.pid(kP, kI, kD);
     return sparkBaseConfig;
   }
+
+  private void updateWheelPID() {
+    SparkBaseConfig pidConfig = MotorControllerFactory.createConfig(DT_MOTOR_TYPE.controllerType);
+    pidConfig.closedLoop.pid(kP, kI, kD);
+    for (SparkBase motor : motors) {
+      motor.configure(pidConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
+    }
+  }
+
 //#region speed setter
   private void setWheelSpeed(int wheel, double setSpeed) {
     if (isPID) {
@@ -141,6 +153,10 @@ public class Drivetrain extends SubsystemBase{
 
   public void changeFieldOriented() {
     this.isFieldOriented = !isFieldOriented;
+  }
+
+  public void setIsFieldOriented(boolean isFieldOriented) {
+    this.isFieldOriented = isFieldOriented;
   }
 
   public void zeroGyroHeading() {
@@ -211,11 +227,19 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
     builder.addBooleanProperty("Gyro/Connected", gyro::isConnected, null);
     builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
-    
+
+    //autobalance
+    builder.addDoubleProperty("AutoBalance/Pitch (Degrees)", this::getPitch, null);
+    builder.addDoubleProperty("AutoBalance/Climb Time (s)", () -> CLIMB_TIME, (value) -> CLIMB_TIME = value);
+    builder.addDoubleProperty("AutoBalance/Climb Speed", () -> CLIMB_SPEED, (value) -> CLIMB_SPEED = value);
+    builder.addDoubleProperty("AutoBalance/Balance kP", () -> balancekP, (value) -> balancekP = value);
+    builder.addDoubleProperty("AutoBalance/Speed Limit", () -> SPEED_LIMIT, (value) -> SPEED_LIMIT = value);
+    builder.addDoubleProperty("AutoBalance/Balance Time", () -> BALANCE_TIME, (value) -> BALANCE_TIME = value);
+
     // PID
-    builder.addDoubleProperty("PID/kP Value",() -> kP, (value) -> kP = value);
-    builder.addDoubleProperty("PID/kI Value",() -> kI, (value) -> kI = value);
-    builder.addDoubleProperty("PID/kD Value",() -> kD, (value) -> kD = value);
+    builder.addDoubleProperty("PID/kP Value", () -> kP, (value) -> { kP = value; updateWheelPID(); });
+    builder.addDoubleProperty("PID/kI Value", () -> kI, (value) -> { kI = value; updateWheelPID(); });
+    builder.addDoubleProperty("PID/kD Value", () -> kD, (value) -> { kD = value; updateWheelPID(); });
     builder.addBooleanProperty("PID/PID Active", () -> this.isPID, (value) -> this.isPID = value);
   // #endregion
   }

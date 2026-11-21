@@ -24,7 +24,7 @@ public class RobotContainer {
 
   private void setBindingsDriver() {
     new JoystickButton(driverController, BALANCE_BUTTON)
-      .whileTrue(new BalanceCommand(drivetrain, 1));
+      .toggleOnTrue(new BalanceCommand(drivetrain, 1));
   }  
 
   public Command getAutonomousCommand() {
