@@ -84,12 +84,8 @@ public class Drivetrain extends SubsystemBase{
     motors = new SparkBase[4];
     encoders = new RelativeEncoder[4];
     pidControllers = new SparkClosedLoopController[4];
-        for (int i = 0; i < motors.length; i++) {
-      if (i == FL || i == BL) {
-          sparkBaseConfig.inverted(true);
-      } else {
-          sparkBaseConfig.inverted(false);
-      }
+    for (int i = 0; i < motors.length; i++) {
+      sparkBaseConfig.inverted(MOTOR_INVERTED[i]);
       motors[i] = MotorControllerFactory.createSpark(motorIDs[i], DT_MOTOR_TYPE, sparkBaseConfig);
       encoders[i] = motors[i].getEncoder();
       pidControllers[i] = motors[i].getClosedLoopController(); 
@@ -125,9 +121,8 @@ public class Drivetrain extends SubsystemBase{
       .closedLoop
         .pid(kP, kI, kD)
         .maxMotion
-          .cruiseVelocity(MAX_SPEED_MPS)
           .maxAcceleration(MAX_ACCELERATION_MPS2)
-          .allowedProfileError(allowedProfileError);
+          .allowedProfileError(ALLOWED_PROFILE_ERROR);
     return sparkBaseConfig;
   }
 //#region speed setter
