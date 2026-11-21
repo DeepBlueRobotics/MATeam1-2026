@@ -79,7 +79,7 @@ public final class Constants {
             public static final double DUMPER_BACKWARD_SPEED = -0.3;
             public static final int DUMPER_GEAR_RATIO = 20;
             public static final double MIN_ANGLE_DEG = 0;
-            public static final double MAX_ANGLE_DEG = 80;
+            public static final double MAX_ANGLE_DEG = 120;
             public static final double TOLERANCE_ANGLE_DEG = 5;
             public static final MotorConfig DUMPER_MOTOR_TYPE = MotorConfig.NEO_2;
             public static final int DUMPER_MOTOR_ID = 12;

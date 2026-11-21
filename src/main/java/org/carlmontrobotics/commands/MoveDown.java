@@ -29,6 +29,6 @@ public class MoveDown extends Command {
 
   @Override
   public boolean isFinished() {
-    return dumper.getAngle()<=MIN_ANGLE_DEG+TOLERANCE_ANGLE_DEG;
+    return false;
   }
 }
