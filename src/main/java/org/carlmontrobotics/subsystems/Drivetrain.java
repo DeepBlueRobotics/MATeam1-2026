@@ -2,8 +2,6 @@ package org.carlmontrobotics.subsystems;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
 import static org.carlmontrobotics.Constants.AutoBalanceC.*;
-import com.revrobotics.PersistMode;
-import com.revrobotics.ResetMode;
 
 // math
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -87,12 +85,8 @@ public class Drivetrain extends SubsystemBase{
     motors = new SparkBase[4];
     encoders = new RelativeEncoder[4];
     pidControllers = new SparkClosedLoopController[4];
-        for (int i = 0; i < motors.length; i++) {
-      if (i == FL || i == BL) {
-          sparkBaseConfig.inverted(true);
-      } else {
-          sparkBaseConfig.inverted(false);
-      }
+    for (int i = 0; i < motors.length; i++) {
+      sparkBaseConfig.inverted(MOTOR_INVERTED[i]);
       motors[i] = MotorControllerFactory.createSpark(motorIDs[i], DT_MOTOR_TYPE, sparkBaseConfig);
       encoders[i] = motors[i].getEncoder();
       pidControllers[i] = motors[i].getClosedLoopController(); 
@@ -125,22 +119,17 @@ public class Drivetrain extends SubsystemBase{
       .velocityConversionFactor(VELOCITY_CONVERSION_FACTOR);
     sparkBaseConfig
       .idleMode(IdleMode.kBrake)
-      .closedLoop.pid(kP, kI, kD);
+      .closedLoop
+        .pid(kP, kI, kD)
+        .maxMotion
+          .maxAcceleration(MAX_ACCELERATION_MPS2)
+          .allowedProfileError(ALLOWED_PROFILE_ERROR);
     return sparkBaseConfig;
   }
-
-  private void updateWheelPID() {
-    SparkBaseConfig pidConfig = MotorControllerFactory.createConfig(DT_MOTOR_TYPE.controllerType);
-    pidConfig.closedLoop.pid(kP, kI, kD);
-    for (SparkBase motor : motors) {
-      motor.configure(pidConfig, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
-    }
-  }
-
 //#region speed setter
   private void setWheelSpeed(int wheel, double setSpeed) {
     if (isPID) {
-      pidControllers[wheel].setSetpoint(setSpeed * MAX_SPEED_MPS, ControlType.kVelocity);
+      pidControllers[wheel].setSetpoint(setSpeed * MAX_SPEED_MPS, ControlType.kMAXMotionVelocityControl);
     } else {
       motors[wheel].set(setSpeed);
     }
@@ -184,6 +173,10 @@ public class Drivetrain extends SubsystemBase{
 
   public double getPitch() {
     return gyro.getPitch(); // deg
+  }
+
+  public double getRoll() {
+    return gyro.getRoll(); // deg
   }
 
   public double getPitchVelocity() {
@@ -235,11 +228,11 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("AutoBalance/Balance kP", () -> balancekP, (value) -> balancekP = value);
     builder.addDoubleProperty("AutoBalance/Speed Limit", () -> SPEED_LIMIT, (value) -> SPEED_LIMIT = value);
     builder.addDoubleProperty("AutoBalance/Balance Time", () -> BALANCE_TIME, (value) -> BALANCE_TIME = value);
-
+    
     // PID
-    builder.addDoubleProperty("PID/kP Value", () -> kP, (value) -> { kP = value; updateWheelPID(); });
-    builder.addDoubleProperty("PID/kI Value", () -> kI, (value) -> { kI = value; updateWheelPID(); });
-    builder.addDoubleProperty("PID/kD Value", () -> kD, (value) -> { kD = value; updateWheelPID(); });
+    builder.addDoubleProperty("PID/kP Value",() -> kP, (value) -> kP = value);
+    builder.addDoubleProperty("PID/kI Value",() -> kI, (value) -> kI = value);
+    builder.addDoubleProperty("PID/kD Value",() -> kD, (value) -> kD = value);
     builder.addBooleanProperty("PID/PID Active", () -> this.isPID, (value) -> this.isPID = value);
   // #endregion
   }
