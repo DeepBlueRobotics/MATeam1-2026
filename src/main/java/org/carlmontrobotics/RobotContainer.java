@@ -18,6 +18,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 import edu.wpi.first.wpilibj2.command.button.POVButton;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -80,8 +81,32 @@ public class RobotContainer {
     autoChooser.addOption("Drive until edge of balance beam until 3 sec",
       new AutonDriveUntilTilt(drivetrain, -1, 3.0)
     );
+    autoChooser.addOption("Score",
+      new SequentialCommandGroup(
+        new MoveUp(dumper).withTimeout(4),
+        new AutonDrive(drivetrain, -1, 0.3),
+        new MoveDown(dumper)
+      )
+    );
+    autoChooser.addOption("Score and drive backwards until edge of balance beam",
+      new SequentialCommandGroup(
+        new MoveUp(dumper).withTimeout(4),
+        new AutonDrive(drivetrain, -1, 0.3),
+        new MoveDown(dumper),
+        new AutonDriveUntilTilt(drivetrain, -1, 3.0)
+      )
+    );
+    autoChooser.addOption("Score and drive backwards until edge of balance beam, then balance",
+      new SequentialCommandGroup(
+        new MoveUp(dumper).withTimeout(4),
+        new AutonDrive(drivetrain, -1, 0.3),
+        new MoveDown(dumper),
+        new AutonDriveUntilTilt(drivetrain, -1, 3.0),
+        new BalanceCommand(drivetrain, -1)
+      )
+    );
   }
-
+  
   private double getStickValue(GenericHID hid, Axis axis) {
     return hid.getRawAxis(axis.value) * (axis == Axis.kLeftY || axis == Axis.kRightY ? -1 : 1);
   }
