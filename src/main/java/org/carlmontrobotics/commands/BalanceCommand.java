@@ -23,7 +23,7 @@ public class BalanceCommand extends Command {
     this.drivetrain = drivetrain;
     this.direction = direction;
     this.balancePID = new PIDController(balancekP,balancekI,balancekD);
-    this.balancePID.setTolerance(BALANCE_TOLERANCE_DEG); //within 10 deg
+    this.balancePID.setTolerance(BALANCE_TOLERANCE_DEG); //within 5 deg
     addRequirements(drivetrain);
   }
 

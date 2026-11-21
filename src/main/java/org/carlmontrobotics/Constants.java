@@ -58,7 +58,7 @@ public final class Constants {
         public static double BALANCE_TIME = 2;
         public static double CLIMB_SPEED = 0.2;
         public static double CLIMB_TIME = 1.5;
-        public static double SPEED_LIMIT = 0.25;
+        public static double SPEED_LIMIT = 0.1;
     }
     public static final class OI {
         public static final class Driver {
