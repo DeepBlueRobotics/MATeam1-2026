@@ -29,6 +29,6 @@ public class MoveUp extends Command {
 
   @Override
   public boolean isFinished() {
-    return dumper.getAngle()>=MAX_ANGLE_DEG - TOLERANCE_ANGLE_DEG;
+    return false;
   }
 }

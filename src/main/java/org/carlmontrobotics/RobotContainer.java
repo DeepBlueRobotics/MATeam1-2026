@@ -50,6 +50,8 @@ public class RobotContainer {
         .onTrue(new InstantCommand(drivetrain::zeroGyroHeading, drivetrain));
     new JoystickButton(driverController, FIELD_ORIENTATION_BUTTON)
         .onTrue(new InstantCommand(drivetrain::changeFieldOriented, drivetrain));
+    new JoystickButton(driverController, BALANCE_BUTTON)
+        .toggleOnTrue(new BalanceCommand(drivetrain, 1));
     axisTrigger(driverController, RAMP_TRIGGER, TRIGGER_TOLERANCE)
         .whileTrue(new MoveUp(dumper))
         .whileFalse(new MoveDown(dumper));

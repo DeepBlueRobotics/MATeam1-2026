@@ -1,6 +1,7 @@
 package org.carlmontrobotics.subsystems;
 
 import static org.carlmontrobotics.Constants.DrivetrainC.*;
+import static org.carlmontrobotics.Constants.AutoBalanceC.*;
 
 // math
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -143,6 +144,10 @@ public class Drivetrain extends SubsystemBase{
     this.isFieldOriented = !isFieldOriented;
   }
 
+  public void setIsFieldOriented(boolean isFieldOriented) {
+    this.isFieldOriented = isFieldOriented;
+  }
+
   public void zeroGyroHeading() {
     gyroOffset = gyro.getAngle(); 
     System.out.println("Gyro heading was reset");
@@ -215,6 +220,14 @@ public class Drivetrain extends SubsystemBase{
     builder.addDoubleProperty("Gyro/Gyro Angle (Degrees)", this::getHeadingDegrees, null);
     builder.addBooleanProperty("Gyro/Connected", gyro::isConnected, null);
     builder.addBooleanProperty("Gyro/Is Calibrating", gyro::isCalibrating, null);
+
+    //autobalance
+    builder.addDoubleProperty("AutoBalance/Pitch (Degrees)", this::getPitch, null);
+    builder.addDoubleProperty("AutoBalance/Climb Time (s)", () -> CLIMB_TIME, (value) -> CLIMB_TIME = value);
+    builder.addDoubleProperty("AutoBalance/Climb Speed", () -> CLIMB_SPEED, (value) -> CLIMB_SPEED = value);
+    builder.addDoubleProperty("AutoBalance/Balance kP", () -> balancekP, (value) -> balancekP = value);
+    builder.addDoubleProperty("AutoBalance/Speed Limit", () -> SPEED_LIMIT, (value) -> SPEED_LIMIT = value);
+    builder.addDoubleProperty("AutoBalance/Balance Time", () -> BALANCE_TIME, (value) -> BALANCE_TIME = value);
     
     // PID
     builder.addDoubleProperty("PID/kP Value",() -> kP, (value) -> kP = value);

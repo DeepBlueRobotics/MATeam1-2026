@@ -44,6 +44,17 @@ public final class Constants {
         public static final double RAMP_TILT_THRESHOLD = 8;
     }
 
+    public static final class AutoBalanceC {
+        public static double balancekP = 0.015;;
+        public static double balancekI = 0.0;
+        public static double balancekD = 0.0;
+        public static double BALANCE_TOLERANCE_DEG = 2;
+        public static double BALANCE_TIME = 2;
+        public static double CLIMB_SPEED = 0.2;
+        public static double CLIMB_TIME = 1.5;
+        public static double SPEED_LIMIT = 0.1;
+    }
+
     public static final class OI {
         public static final double JOY_THRESH = 0.13;
 
@@ -55,6 +66,7 @@ public final class Constants {
             public static final int FIELD_ORIENTATION_BUTTON = Button.kY.value;
             public static final Axis RAMP_BUTTON = Axis.kRightTrigger;
             public static final int BRAKE_BUTTON = Button.kB.value;
+            public static final int BALANCE_BUTTON = Button.kX.value;
 
             public static final double DEAD_BAND_VALUE = 0.05;
 
@@ -67,7 +79,7 @@ public final class Constants {
             public static final double DUMPER_BACKWARD_SPEED = -0.3;
             public static final int DUMPER_GEAR_RATIO = 20;
             public static final double MIN_ANGLE_DEG = 0;
-            public static final double MAX_ANGLE_DEG = 80;
+            public static final double MAX_ANGLE_DEG = 120;
             public static final double TOLERANCE_ANGLE_DEG = 5;
             public static final MotorConfig DUMPER_MOTOR_TYPE = MotorConfig.NEO_2;
             public static final int DUMPER_MOTOR_ID = 12;
