@@ -54,7 +54,7 @@ public final class Constants {
         public static double balancekP = 0.015;;
         public static double balancekI = 0.0;
         public static double balancekD = 0.0;
-        public static double BALANCE_TOLERANCE_DEG = 5;
+        public static double BALANCE_TOLERANCE_DEG = 2;
         public static double BALANCE_TIME = 2;
         public static double CLIMB_SPEED = 0.2;
         public static double CLIMB_TIME = 1.5;
@@ -62,7 +62,7 @@ public final class Constants {
     }
     public static final class OI {
         public static final class Driver {
-            //may change
+            public static final double DEAD_BAND_VALUE = 0.05;
             public static final int port = 0;
             public static final int ZERO_GYRO_BUTTON = Button.kRightBumper.value;
             public static final int SLOW_MODE_BUTTON = Button.kLeftBumper.value;
@@ -70,10 +70,6 @@ public final class Constants {
             public static final Axis RAMP_BUTTON = Axis.kRightTrigger;
             public static final int BRAKE_BUTTON = Button.kB.value;
             public static final int BALANCE_BUTTON = Button.kX.value;
-        }
-        public static final class Manipulator {
-            public static final int port = 1;
-            public static final double DEAD_BAND_VALUE = 0.05;
         }
     }
 }
